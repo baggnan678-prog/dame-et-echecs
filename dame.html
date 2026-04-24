@@ -1,0 +1,3917 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Échiquier & Damier Pro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a12;
+        --panel: #0f0f1a;
+        --border: #2a2040;
+        --accent: #c9a227;
+        --accent2: #7c4fff;
+        --text: #e8e0d0;
+        --text2: #9080a0;
+        --light-sq: #f0d9b5;
+        --dark-sq: #b58863;
+        --highlight: rgba(100, 220, 80, 0.55);
+        --moveable: rgba(50, 180, 255, 0.45);
+        --danger: rgba(255, 40, 40, 0.55);
+        --last-move: rgba(255, 200, 0, 0.32);
+        --btn: #1a1530;
+        --btn-h: #261e44;
+      }
+      body.theme-marble {
+        --bg: #f2ece2;
+        --panel: #e8e0d5;
+        --border: #c8bfb0;
+        --accent: #8b0000;
+        --accent2: #4a3000;
+        --text: #2a2018;
+        --text2: #7a6a58;
+        --light-sq: #f8f4ee;
+        --dark-sq: #c8b090;
+        --btn: #ddd5c8;
+        --btn-h: #ccc0b0;
+      }
+      body.theme-neon {
+        --bg: #040408;
+        --panel: #080812;
+        --border: #001830;
+        --accent: #00ffcc;
+        --accent2: #ff00ff;
+        --text: #00ffcc;
+        --text2: #006655;
+        --light-sq: #1a2840;
+        --dark-sq: #0a1428;
+        --btn: #040c18;
+        --btn-h: #080c20;
+      }
+      body.theme-forest {
+        --bg: #0d1a0d;
+        --panel: #111f11;
+        --border: #1a3020;
+        --accent: #76c442;
+        --accent2: #ffcc00;
+        --text: #c8e6c8;
+        --text2: #4a7a4a;
+        --light-sq: #8bc34a;
+        --dark-sq: #2e7d32;
+        --btn: #152015;
+        --btn-h: #1f301f;
+      }
+      body.theme-royal {
+        --bg: #0c0018;
+        --panel: #120020;
+        --border: #2a0050;
+        --accent: #cc44ff;
+        --accent2: #ff88cc;
+        --text: #e8c8ff;
+        --text2: #6a4488;
+        --light-sq: #9b59b6;
+        --dark-sq: #4a1a6a;
+        --btn: #180030;
+        --btn-h: #220040;
+      }
+      body.theme-ocean {
+        --bg: #010d1e;
+        --panel: #021428;
+        --border: #012040;
+        --accent: #00b4d8;
+        --accent2: #48cae4;
+        --text: #a8d8ea;
+        --text2: #224460;
+        --light-sq: #48cae4;
+        --dark-sq: #0077b6;
+        --btn: #011828;
+        --btn-h: #022038;
+      }
+      body.theme-sand {
+        --bg: #1e120a;
+        --panel: #281a0e;
+        --border: #4a2a14;
+        --accent: #ffaa00;
+        --accent2: #ff6600;
+        --text: #ffd966;
+        --text2: #8a6030;
+        --light-sq: #e8c98a;
+        --dark-sq: #a0723a;
+        --btn: #2a1808;
+        --btn-h: #3a2010;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Crimson Pro", Georgia, serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+        transition:
+          background 0.5s,
+          color 0.5s;
+      }
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .bg-layer canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      header {
+        position: relative;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.5);
+        border-bottom: 1px solid var(--accent);
+        backdrop-filter: blur(12px);
+        padding: 6px 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        box-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+      }
+      header h1 {
+        font-family: "Cinzel", serif;
+        font-size: 1rem;
+        font-weight: 900;
+        color: var(--accent);
+        letter-spacing: 3px;
+        text-shadow: 0 0 20px var(--accent);
+        white-space: nowrap;
+      }
+      .hgroup {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        background: var(--btn);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 4px 9px;
+        font-family: "Crimson Pro", serif;
+        font-size: 0.8rem;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: var(--btn-h);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button:active {
+        transform: scale(0.95);
+      }
+      button.active {
+        background: var(--accent);
+        color: #000;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      button.primary {
+        background: linear-gradient(135deg, var(--accent2), var(--accent));
+        color: #000;
+        font-weight: 600;
+        border: none;
+      }
+      button.restart-btn {
+        background: linear-gradient(135deg, #c0392b, #e74c3c);
+        color: #fff;
+        border: none;
+        font-weight: 600;
+        animation: pulse-restart 2s infinite;
+      }
+      @keyframes pulse-restart {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(231, 76, 60, 0);
+        }
+      }
+
+      .main {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 1260px;
+        margin: 0 auto;
+      }
+
+      .panel {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        width: 196px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        backdrop-filter: blur(8px);
+        align-self: flex-start;
+      }
+      .panel h3 {
+        font-family: "Cinzel", serif;
+        color: var(--accent);
+        font-size: 0.72rem;
+        letter-spacing: 2px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 3px;
+        text-transform: uppercase;
+      }
+      select {
+        width: 100%;
+        background: var(--btn);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 4px 6px;
+        font-family: "Crimson Pro", serif;
+        font-size: 0.78rem;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .board-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+      }
+      #turn-indicator {
+        font-family: "Cinzel", serif;
+        font-size: 0.82rem;
+        letter-spacing: 2px;
+        padding: 5px 18px;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.5);
+        text-align: center;
+        min-width: 220px;
+        transition: all 0.3s;
+        backdrop-filter: blur(4px);
+      }
+
+      /* BOARD — adapté pour 8x8 ou 10x10 */
+      #board {
+        display: grid;
+        border: 2px solid var(--accent);
+        border-radius: 3px;
+        overflow: hidden;
+        box-shadow:
+          0 0 50px rgba(0, 0, 0, 0.8),
+          0 0 0 1px rgba(255, 255, 255, 0.05);
+      }
+      #board.chess-board {
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+        width: min(476px, calc(100vw - 460px), 88vw);
+        aspect-ratio: 1/1;
+      }
+      #board.checkers-board {
+        grid-template-columns: repeat(10, 1fr);
+        grid-template-rows: repeat(10, 1fr);
+        width: min(540px, calc(100vw - 460px), 90vw);
+        aspect-ratio: 1/1;
+      }
+
+      @media (max-width: 900px) {
+        #board.chess-board {
+          width: min(476px, 88vw);
+        }
+        #board.checkers-board {
+          width: min(540px, 90vw);
+        }
+      }
+
+      .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        transition: filter 0.1s;
+        user-select: none;
+        aspect-ratio: 1/1;
+      }
+      .cell:hover {
+        filter: brightness(1.18);
+      }
+      .cell.light {
+        background: var(--light-sq);
+      }
+      .cell.dark {
+        background: var(--dark-sq);
+      }
+      .cell.inactive {
+        cursor: default;
+        background: #1a1a1a;
+      }
+      .cell::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .cell.selected::before {
+        background: var(--highlight);
+        opacity: 1;
+      }
+      .cell.last-move::before {
+        background: var(--last-move);
+        opacity: 1;
+      }
+      .cell.in-danger::before {
+        background: var(--danger);
+        opacity: 1;
+      }
+      .cell.moveable::before {
+        background: var(--moveable);
+        opacity: 1;
+      }
+      .cell.moveable::after {
+        content: "";
+        position: absolute;
+        width: 30%;
+        height: 30%;
+        border-radius: 50%;
+        background: rgba(60, 180, 255, 0.8);
+        z-index: 2;
+        animation: pdot 1.4s infinite;
+      }
+      .cell.moveable.has-enemy::after {
+        width: 86%;
+        height: 86%;
+        background: transparent;
+        border: 3px solid rgba(255, 80, 80, 0.75);
+        border-radius: 50%;
+        animation: none;
+      }
+      @keyframes pdot {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.75;
+        }
+        50% {
+          transform: scale(1.35);
+          opacity: 1;
+        }
+      }
+
+      .piece {
+        font-size: clamp(12px, 4.5cqi, 34px);
+        line-height: 1;
+        pointer-events: none;
+        filter: drop-shadow(1px 2px 4px rgba(0, 0, 0, 0.9));
+        z-index: 3;
+        position: relative;
+        will-change: transform;
+      }
+      @supports not (font-size: 1cqi) {
+        .piece {
+          font-size: clamp(12px, 3.8vw, 32px);
+        }
+      }
+
+      /* Coordonnées */
+      .coords-row {
+        display: flex;
+        width: 100%;
+        justify-content: space-around;
+        font-size: 0.58rem;
+        color: var(--accent);
+        opacity: 0.6;
+        font-family: "Cinzel", serif;
+        letter-spacing: 1px;
+      }
+      .coords-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        font-size: 0.58rem;
+        color: var(--accent);
+        opacity: 0.6;
+        font-family: "Cinzel", serif;
+        width: 11px;
+        text-align: center;
+      }
+      .board-wrap {
+        display: flex;
+        align-items: stretch;
+        gap: 3px;
+      }
+      .board-outer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+
+      /* God bar */
+      #god-bar {
+        display: none;
+        background: rgba(30, 0, 60, 0.8);
+        border: 1px solid var(--accent2);
+        border-radius: 8px;
+        padding: 7px 10px;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 0.75rem;
+        width: 100%;
+        max-width: 540px;
+        backdrop-filter: blur(6px);
+      }
+      #god-bar.show {
+        display: flex;
+      }
+      #god-bar label {
+        color: var(--accent);
+        font-family: "Cinzel", serif;
+        font-size: 0.68rem;
+        letter-spacing: 1px;
+      }
+
+      /* Log */
+      #move-log {
+        height: 180px;
+        overflow-y: auto;
+        font-size: 0.7rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+      }
+      .log-entry {
+        padding: 2px 4px;
+        border-radius: 2px;
+      }
+      .log-entry:nth-child(odd) {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .log-w {
+        border-left: 2px solid #ddd;
+      }
+      .log-b {
+        border-left: 2px solid #666;
+      }
+      .log-sys {
+        border-left: 2px solid var(--accent);
+        color: var(--accent);
+        font-style: italic;
+      }
+
+      .scorebox {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        padding: 5px 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+        font-family: "Cinzel", serif;
+      }
+      .mat-bar {
+        height: 5px;
+        background: var(--btn);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .mat-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--accent),
+          rgba(255, 255, 255, 0.7)
+        );
+        border-radius: 3px;
+        transition: width 0.5s;
+      }
+      .cap-row {
+        font-size: 0.76rem;
+        min-height: 18px;
+        letter-spacing: 1px;
+        word-break: break-all;
+        line-height: 1.5;
+      }
+
+      .timer-disp {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.88rem;
+        font-weight: 600;
+        padding: 5px 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+        letter-spacing: 1px;
+        font-family: "Cinzel", serif;
+      }
+      .t-red {
+        color: #ff4444;
+        animation: blink 0.5s infinite alternate;
+      }
+      @keyframes blink {
+        from {
+          opacity: 1;
+        }
+        to {
+          opacity: 0.3;
+        }
+      }
+
+      #status-msg {
+        font-family: "Cinzel", serif;
+        font-size: 0.82rem;
+        color: var(--accent);
+        min-height: 1.4em;
+        text-align: center;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+      #ai-think {
+        display: none;
+        font-size: 0.76rem;
+        color: var(--accent);
+        font-family: "Cinzel", serif;
+        letter-spacing: 2px;
+        animation: think 1s infinite;
+      }
+      @keyframes think {
+        0%,
+        100% {
+          opacity: 0.35;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Indicateur de règle dames */
+      .draw-warning {
+        background: rgba(255, 170, 0, 0.15);
+        border: 1px solid rgba(255, 170, 0, 0.4);
+        border-radius: 4px;
+        padding: 4px 7px;
+        font-size: 0.7rem;
+        color: var(--accent);
+        font-family: "Cinzel", serif;
+        letter-spacing: 1px;
+        text-align: center;
+      }
+
+      /* ═══ GOD MODE BAR ═══ */
+      #god-panel {
+        display: none;
+        position: relative;
+        z-index: 8;
+        background: linear-gradient(
+          135deg,
+          rgba(80, 0, 120, 0.92),
+          rgba(30, 0, 60, 0.95)
+        );
+        border: 2px solid var(--accent2);
+        border-radius: 10px;
+        padding: 10px 14px;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 30px rgba(124, 79, 255, 0.4);
+      }
+      #god-panel.show {
+        display: flex;
+      }
+      #god-panel .god-title {
+        font-family: "Cinzel", serif;
+        color: var(--accent2);
+        font-size: 0.8rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        width: 100%;
+        border-bottom: 1px solid rgba(124, 79, 255, 0.4);
+        padding-bottom: 4px;
+        margin-bottom: 2px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .god-section {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(124, 79, 255, 0.3);
+        border-radius: 7px;
+        padding: 7px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 160px;
+        flex: 1 1 160px;
+      }
+      .god-section h4 {
+        font-family: "Cinzel", serif;
+        color: var(--accent2);
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+      .god-toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        color: var(--text);
+        cursor: pointer;
+        padding: 2px 4px;
+        border-radius: 3px;
+        transition: background 0.1s;
+      }
+      .god-toggle:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .god-toggle input[type="checkbox"] {
+        accent-color: var(--accent2);
+        width: 13px;
+        height: 13px;
+        cursor: pointer;
+      }
+      .god-toggle input[type="checkbox"]:checked + span {
+        color: var(--accent);
+      }
+      /* Piece transformer */
+      #god-transform {
+        flex: 2 1 280px;
+      }
+      #god-transform select {
+        font-size: 0.72rem;
+        padding: 3px 5px;
+        margin-bottom: 3px;
+      }
+      #god-transform .piece-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-top: 4px;
+      }
+      .piece-btn {
+        font-size: 1.1rem;
+        padding: 3px 6px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(124, 79, 255, 0.4);
+        border-radius: 4px;
+        cursor: pointer;
+        color: var(--text);
+        transition: all 0.15s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+        min-width: 36px;
+      }
+      .piece-btn small {
+        font-size: 0.5rem;
+        color: var(--text2);
+        font-family: "Cinzel", serif;
+      }
+      .piece-btn:hover {
+        background: rgba(124, 79, 255, 0.3);
+        border-color: var(--accent2);
+        transform: scale(1.1);
+      }
+      .piece-btn.active-sel {
+        border-color: var(--accent);
+        background: rgba(201, 162, 39, 0.2);
+      }
+
+      /* ═══ TEST MODE ═══ */
+      #test-mode-bar {
+        display: none;
+        position: relative;
+        z-index: 8;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 80, 60, 0.92),
+          rgba(0, 40, 30, 0.95)
+        );
+        border: 2px solid #00ffcc;
+        border-radius: 10px;
+        padding: 8px 14px;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 25px rgba(0, 255, 200, 0.25);
+        font-size: 0.75rem;
+        animation: test-pulse 2.5s infinite;
+      }
+      @keyframes test-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 20px rgba(0, 255, 200, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 40px rgba(0, 255, 200, 0.5);
+        }
+      }
+      #test-mode-bar.show {
+        display: flex;
+      }
+      #test-mode-bar .test-title {
+        font-family: "Cinzel", serif;
+        color: #00ffcc;
+        font-size: 0.78rem;
+        letter-spacing: 2px;
+        font-weight: 600;
+      }
+      #test-mode-bar .test-info {
+        color: rgba(0, 255, 200, 0.7);
+        font-size: 0.7rem;
+        flex: 1;
+      }
+      button.god-btn {
+        background: linear-gradient(135deg, #4a0080, #7c4fff);
+        color: #fff;
+        border: 1px solid var(--accent2);
+        font-weight: 600;
+        letter-spacing: 1px;
+        font-family: "Cinzel", serif;
+        font-size: 0.72rem;
+        animation: god-glow 2s infinite;
+      }
+      @keyframes god-glow {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(124, 79, 255, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 10px 3px rgba(124, 79, 255, 0.6);
+        }
+      }
+      button.god-btn.active {
+        background: linear-gradient(135deg, #7c4fff, #cc44ff);
+        color: #fff;
+        box-shadow: 0 0 15px rgba(124, 79, 255, 0.8);
+        animation: none;
+      }
+      button.test-btn {
+        background: linear-gradient(135deg, #005040, #00b894);
+        color: #fff;
+        border: 1px solid #00ffcc;
+        font-weight: 600;
+        font-family: "Cinzel", serif;
+        font-size: 0.72rem;
+      }
+      button.test-btn.active {
+        background: linear-gradient(135deg, #00b894, #00ffcc);
+        color: #000;
+        box-shadow: 0 0 15px rgba(0, 255, 200, 0.6);
+      }
+      .god-selected-info {
+        font-size: 0.68rem;
+        color: var(--accent);
+        font-family: "Cinzel", serif;
+        letter-spacing: 1px;
+        padding: 2px 5px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 3px;
+        border: 1px solid var(--border);
+        min-height: 18px;
+      }
+
+      .modal-ov {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(8px);
+      }
+      .modal-ov.show {
+        display: flex;
+      }
+      .modal-box {
+        background: var(--panel);
+        border: 1px solid var(--accent);
+        border-radius: 14px;
+        padding: 24px;
+        max-width: 480px;
+        width: 92%;
+        text-align: center;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+        animation: min 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes min {
+        from {
+          transform: scale(0.82);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .modal-box h2 {
+        font-family: "Cinzel", serif;
+        color: var(--accent);
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+        letter-spacing: 2px;
+      }
+      .modal-box p {
+        margin-bottom: 12px;
+        line-height: 1.65;
+        font-size: 0.86rem;
+        color: var(--text2);
+      }
+      .modal-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .promo-ch {
+        font-size: 2.4rem;
+        padding: 7px 10px;
+        cursor: pointer;
+        background: var(--btn);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        transition: all 0.18s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      .promo-ch small {
+        font-size: 0.58rem;
+        color: var(--accent);
+        font-family: "Cinzel", serif;
+        letter-spacing: 1px;
+      }
+      .promo-ch:hover {
+        transform: scale(1.15) translateY(-4px);
+        border-color: var(--accent);
+        background: var(--btn-h);
+      }
+      .res-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 10px 0;
+        text-align: left;
+        font-size: 0.8rem;
+      }
+      .res-stat {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 5px 8px;
+        border-radius: 4px;
+        border-left: 2px solid var(--accent);
+      }
+      .res-stat strong {
+        display: block;
+        color: var(--accent);
+        font-family: "Cinzel", serif;
+        font-size: 0.66rem;
+        letter-spacing: 1px;
+      }
+
+      #toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: rgba(0, 0, 0, 0.85);
+        border: 1px solid var(--accent);
+        padding: 9px 20px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        z-index: 2000;
+        transition:
+          transform 0.3s,
+          opacity 0.3s;
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        font-family: "Cinzel", serif;
+        letter-spacing: 1px;
+        backdrop-filter: blur(6px);
+      }
+      #toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      @media (max-width: 1100px) {
+        .panel {
+          width: 176px;
+        }
+      }
+      @media (max-width: 900px) {
+        .main {
+          flex-direction: column;
+          align-items: center;
+          padding: 8px;
+        }
+        .panel {
+          width: 100%;
+          max-width: 560px;
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .panel > * {
+          flex: 1 1 auto;
+          min-width: 140px;
+        }
+        .panel h3 {
+          flex: 1 1 100%;
+        }
+        #move-log {
+          height: 100px;
+        }
+      }
+      @media (max-width: 560px) {
+        header {
+          padding: 5px 8px;
+          gap: 5px;
+        }
+        header h1 {
+          font-size: 0.85rem;
+        }
+        button {
+          font-size: 0.72rem;
+          padding: 3px 7px;
+        }
+        .panel {
+          padding: 8px;
+        }
+      }
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-layer"><canvas id="bg-canvas"></canvas></div>
+
+    <header>
+      <h1>♟ JEU DE PLATEAU</h1>
+      <div class="hgroup">
+        <button onclick="setTheme('')">🪵 Bois</button>
+        <button onclick="setTheme('theme-marble')">🏛 Marbre</button>
+        <button onclick="setTheme('theme-neon')">⚡ Néon</button>
+        <button onclick="setTheme('theme-forest')">🌲 Forêt</button>
+        <button onclick="setTheme('theme-sand')">🏜 Sable</button>
+        <button onclick="setTheme('theme-ocean')">🌊 Océan</button>
+        <button onclick="setTheme('theme-royal')">👑 Royal</button>
+      </div>
+      <div class="hgroup">
+        <button class="primary" onclick="startGame('chess', 'pvp')">
+          ♟ Échecs 2J
+        </button>
+        <button class="primary" onclick="startGame('chess', 'pvc')">
+          ♟ vs IA
+        </button>
+        <button class="primary" onclick="startGame('checkers', 'pvp')">
+          🔴 Dames 2J
+        </button>
+        <button class="primary" onclick="startGame('checkers', 'pvc')">
+          🔴 Dames IA
+        </button>
+        <button
+          class="restart-btn"
+          id="restart-btn"
+          onclick="restartGame()"
+          style="display: none"
+        >
+          ↺ Rejouer
+        </button>
+        <button class="god-btn" id="god-btn" onclick="toggleGodMode()">
+          ⚡ God Mode
+        </button>
+        <button class="test-btn" id="test-btn" onclick="toggleTestMode()">
+          🧪 Mode Test
+        </button>
+      </div>
+    </header>
+
+    <div class="main">
+      <!-- LEFT PANEL -->
+      <div class="panel">
+        <h3>⚙ Options</h3>
+        <label style="font-size: 0.72rem; color: var(--text2)"
+          >Niveau IA :</label
+        >
+        <select
+          id="ai-level"
+          onchange="
+            aiLevel = this.value;
+            showToast('IA : ' + this.options[this.selectedIndex].text);
+          "
+        >
+          <option value="easy">🟢 Simple</option>
+          <option value="normal" selected>🟡 Normal</option>
+          <option value="expert">🔴 Expert</option>
+          <option value="master">💎 Maître</option>
+          <option value="champion">🏆 Champion</option>
+        </select>
+        <label style="font-size: 0.72rem; color: var(--text2)"
+          >Minuterie :</label
+        >
+        <select id="timer-select" onchange="setTimer(this.value)">
+          <option value="0">⏳ Sans limite</option>
+          <option value="180">3 min (Blitz)</option>
+          <option value="300">5 min</option>
+          <option value="600">10 min</option>
+          <option value="900">15 min</option>
+          <option value="1800">30 min</option>
+        </select>
+        <div class="timer-disp" id="timer-display" style="display: none">
+          <span>⬜ <span id="t-white">--:--</span></span>
+          <span>⬛ <span id="t-black">--:--</span></span>
+        </div>
+        <hr style="border: none; border-top: 1px solid var(--border)" />
+        <h3>🔧 Actions</h3>
+        <button onclick="undoMove()">↩ Annuler coup</button>
+        <button onclick="flipBoard()">🔄 Retourner</button>
+        <button onclick="toggleCoords()">📐 Coordonnées</button>
+        <button onclick="showHelp()">❓ Aide</button>
+        <button onclick="exportPGN()">💾 Exporter</button>
+        <hr style="border: none; border-top: 1px solid var(--border)" />
+        <div class="scorebox">
+          <span>⬜ <strong id="sc-w">0</strong></span>
+          <span>⬛ <strong id="sc-b">0</strong></span>
+        </div>
+        <div class="mat-bar" id="mat-bar" style="display: none">
+          <div class="mat-fill" id="mat-fill" style="width: 50%"></div>
+        </div>
+        <div
+          style="
+            font-size: 0.68rem;
+            color: var(--accent);
+            font-family: &quot;Cinzel&quot;, serif;
+            letter-spacing: 1px;
+          "
+        >
+          Capturées ⬜
+        </div>
+        <div class="cap-row" id="cap-w"></div>
+        <div
+          style="
+            font-size: 0.68rem;
+            color: var(--accent);
+            font-family: &quot;Cinzel&quot;, serif;
+            letter-spacing: 1px;
+          "
+        >
+          Capturées ⬛
+        </div>
+        <div class="cap-row" id="cap-b"></div>
+        <div id="draw-info" class="draw-warning" style="display: none"></div>
+      </div>
+
+      <!-- CENTER -->
+      <div class="board-area">
+        <div id="turn-indicator">Choisissez un jeu pour commencer</div>
+        <div id="ai-think">⌛ L'IA réfléchit...</div>
+        <!-- GOD PANEL -->
+        <div id="god-panel">
+          <div class="god-title">
+            ⚡ GOD MODE — Contrôle Total
+            <span
+              style="
+                font-size: 0.6rem;
+                color: var(--text2);
+                font-weight: 400;
+                letter-spacing: 1px;
+              "
+              >(Modifications en temps réel)</span
+            >
+          </div>
+
+          <!-- Règles Échecs -->
+          <div class="god-section" id="god-chess-rules">
+            <h4>♟ Règles Échecs</h4>
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-check"
+                checked
+                onchange="
+                  godRules.checkEnabled = this.checked;
+                  showToast('Échec: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Détection échec</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-castle"
+                checked
+                onchange="
+                  godRules.castleEnabled = this.checked;
+                  showToast('Roque: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Roque</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-enpassant"
+                checked
+                onchange="
+                  godRules.enPassantEnabled = this.checked;
+                  showToast('En passant: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Prise en passant</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-promo"
+                checked
+                onchange="
+                  godRules.promoEnabled = this.checked;
+                  showToast('Promotion: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Promotion pion</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-legal"
+                checked
+                onchange="
+                  godRules.legalOnly = this.checked;
+                  showToast('Coups légaux: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Coups légaux seulement</span></label
+            >
+          </div>
+
+          <!-- Règles Dames -->
+          <div class="god-section" id="god-checkers-rules">
+            <h4>🔴 Règles Dames</h4>
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-mandatory-cap"
+                checked
+                onchange="
+                  godRules.mandatoryCapture = this.checked;
+                  showToast(
+                    'Capture obligatoire: ' + (this.checked ? 'ON' : 'OFF'),
+                  );
+                "
+              /><span>Capture obligatoire</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-max-cap"
+                checked
+                onchange="
+                  godRules.maxCapture = this.checked;
+                  showToast('Capture max: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Capture maximale</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-draw25"
+                checked
+                onchange="
+                  godRules.draw25 = this.checked;
+                  showToast('Nulle 25 coups: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Règle nulle 25 coups</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-promo-ck"
+                checked
+                onchange="
+                  godRules.checkersPromo = this.checked;
+                  showToast(
+                    'Promotion dames: ' + (this.checked ? 'ON' : 'OFF'),
+                  );
+                "
+              /><span>Promotion Dame</span></label
+            >
+            <label class="god-toggle"
+              ><input
+                type="checkbox"
+                id="rule-queen-fly"
+                checked
+                onchange="
+                  godRules.queenFly = this.checked;
+                  showToast('Dame vol libre: ' + (this.checked ? 'ON' : 'OFF'));
+                "
+              /><span>Dame vol libre</span></label
+            >
+          </div>
+
+          <!-- Transformateur de pièces -->
+          <div class="god-section" id="god-transform">
+            <h4>🔮 Transformer une Pièce</h4>
+            <div
+              style="
+                font-size: 0.68rem;
+                color: var(--text2);
+                margin-bottom: 4px;
+              "
+            >
+              1) Cliquez une pièce sur le plateau → 2) Choisissez la
+              transformation
+            </div>
+            <div class="god-selected-info" id="god-sel-info">
+              Aucune pièce sélectionnée
+            </div>
+            <div
+              style="
+                margin-top: 5px;
+                font-size: 0.68rem;
+                color: var(--accent);
+                font-family: &quot;Cinzel&quot;, serif;
+              "
+            >
+              ♟ Pièces Échecs :
+            </div>
+            <div class="piece-grid" id="chess-piece-btns">
+              <button class="piece-btn" onclick="godTransform('wK')">
+                ♔<small>Roi B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('wQ')">
+                ♕<small>Dame B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('wR')">
+                ♖<small>Tour B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('wB')">
+                ♗<small>Fou B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('wN')">
+                ♘<small>Cav. B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('wP')">
+                ♙<small>Pion B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bK')">
+                ♚<small>Roi N.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bQ')">
+                ♛<small>Dame N.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bR')">
+                ♜<small>Tour N.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bB')">
+                ♝<small>Fou N.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bN')">
+                ♞<small>Cav. N.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bP')">
+                ♟<small>Pion N.</small>
+              </button>
+            </div>
+            <div
+              style="
+                margin-top: 5px;
+                font-size: 0.68rem;
+                color: var(--accent);
+                font-family: &quot;Cinzel&quot;, serif;
+              "
+            >
+              🔴 Pièces Dames :
+            </div>
+            <div class="piece-grid">
+              <button class="piece-btn" onclick="godTransform('wD')">
+                ⚪<small>Pion B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('wC')">
+                🔵<small>Dame B.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bD')">
+                ⚫<small>Pion N.</small>
+              </button>
+              <button class="piece-btn" onclick="godTransform('bC')">
+                🔴<small>Dame N.</small>
+              </button>
+            </div>
+            <button
+              onclick="godDeletePiece()"
+              style="
+                margin-top: 4px;
+                background: rgba(180, 0, 0, 0.4);
+                border: 1px solid #c0392b;
+                color: #ff8888;
+                font-size: 0.7rem;
+              "
+            >
+              🗑 Supprimer la pièce
+            </button>
+          </div>
+
+          <!-- Contrôles God -->
+          <div class="god-section" style="flex: 0 0 140px">
+            <h4>⚙ Contrôles</h4>
+            <button onclick="godChangeTurn()" style="font-size: 0.7rem">
+              🔄 Changer le tour
+            </button>
+            <button
+              onclick="godClearBoard()"
+              style="
+                font-size: 0.7rem;
+                background: rgba(180, 0, 0, 0.3);
+                border: 1px solid #c0392b;
+                color: #ff8888;
+              "
+            >
+              💣 Vider plateau
+            </button>
+            <button onclick="godResetBoard()" style="font-size: 0.7rem">
+              ♟ Position initiale
+            </button>
+            <button
+              onclick="godAddAllPieces('chess')"
+              style="font-size: 0.7rem"
+            >
+              + Toutes pièces échecs
+            </button>
+            <button
+              onclick="godAddAllPieces('checkers')"
+              style="font-size: 0.7rem"
+            >
+              + Toutes pièces dames
+            </button>
+          </div>
+        </div>
+
+        <!-- TEST MODE BAR -->
+        <div id="test-mode-bar">
+          <span class="test-title">🧪 MODE TEST ACTIF</span>
+          <span class="test-info"
+            >Déplacement libre — toutes les règles sont suspendues. Cliquez une
+            pièce puis une case pour la déplacer librement.</span
+          >
+          <button
+            onclick="exitTestMode()"
+            style="
+              background: linear-gradient(135deg, #c0392b, #e74c3c);
+              color: #fff;
+              border: none;
+              font-weight: 600;
+              font-family: &quot;Cinzel&quot;, serif;
+              font-size: 0.72rem;
+            "
+          >
+            ⏹ Quitter le Mode Test
+          </button>
+        </div>
+
+        <div class="board-outer" id="board-outer">
+          <div class="coords-row" id="ct" style="display: none"></div>
+          <div class="board-wrap">
+            <div class="coords-col" id="cl" style="display: none"></div>
+            <div id="board" style="position: relative"></div>
+          </div>
+        </div>
+        <div id="status-msg"></div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="panel">
+        <h3>📋 Journal</h3>
+        <div id="move-log"></div>
+        <button onclick="document.getElementById('move-log').innerHTML = ''">
+          🗑 Effacer
+        </button>
+        <hr style="border: none; border-top: 1px solid var(--border)" />
+        <h3>ℹ Partie</h3>
+        <div
+          id="game-info"
+          style="font-size: 0.73rem; line-height: 1.8; color: var(--text2)"
+        >
+          Sélectionnez un mode.<br />
+          <strong style="color: var(--text)">2J</strong> = 2 joueurs locaux<br />
+          <strong style="color: var(--text)">vs IA</strong> = contre
+          l'ordinateur<br /><br />
+          <em style="color: var(--accent)"
+            >Dames = Règles Internationales 10×10</em
+          ><br />
+          • Capture obligatoire<br />
+          • Prise max. de pièces<br />
+          • Dame à vol libre<br />
+          • Règle nulle 25 coups
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-ov" id="modal">
+      <div class="modal-box">
+        <h2 id="modal-title">Titre</h2>
+        <div id="modal-body"></div>
+        <div class="modal-btns" id="modal-btns">
+          <button onclick="closeModal()">Fermer</button>
+        </div>
+      </div>
+    </div>
+    <div id="toast"></div>
+
+    <script>
+      /* ══════════════════════════════════════════════
+   GLOBALS
+══════════════════════════════════════════════ */
+      let board = [],
+        gameType = null,
+        gameMode = null,
+        currentPlayer = "w";
+      let selectedCell = null,
+        validMoves = [],
+        moveHistory = [];
+      let boardFlipped = false,
+        aiLevel = "normal",
+        gameActive = false;
+      let capturedWhite = [],
+        capturedBlack = [];
+      let enPassantTarget = null;
+      let castlingRights = { wK: true, wQ: true, bK: true, bQ: true };
+      let moveCount = 0,
+        lastMove = null,
+        showCoords = false;
+      let pgnMoveList = [];
+      let timerDuration = 0,
+        timerWhite = 0,
+        timerBlack = 0,
+        timerInterval = null;
+      let gameStats = { moves: 0, captures: 0, checks: 0, startTime: null };
+      let currentGameType = null,
+        currentGameMode = null;
+
+      /* ── DAMES INTERNATIONALES ── */
+      let BOARD_SIZE = 8; // 8 pour échecs, 10 pour dames
+      let checkersMovesSinceCapture = 0; // pour règle des 25 coups
+      let checkersQueenMovesWithoutCapture = 0;
+      let boardPositionHistory = []; // pour règle des 3 répétitions
+      let checkersDrawCounter = 0; // coups sans capture ni pion (pour 25 coups)
+      let postCaptureChain = false; // est-on en pleine rafle ?
+      let chainPiece = null; // pièce en train de raffer
+
+      /* ── GOD MODE ── */
+      let godModeActive = false;
+      let godSelectedCell = null; // cellule sélectionnée pour transformation
+      let godRules = {
+        checkEnabled: true, // échec/échec-et-mat
+        castleEnabled: true, // roque
+        enPassantEnabled: true, // prise en passant
+        promoEnabled: true, // promotion pion (échecs)
+        legalOnly: true, // mouvements légaux seulement
+        mandatoryCapture: true, // capture obligatoire (dames)
+        maxCapture: true, // capture max (dames)
+        draw25: true, // règle 25 coups (dames)
+        checkersPromo: true, // promotion dame (dames)
+        queenFly: true, // dame vol libre (dames)
+      };
+
+      /* ── MODE TEST ── */
+      let testModeActive = false;
+      let testModeSnapshot = null; // sauvegarde de l'état pour retour
+      let testSelectedCell = null;
+
+      const SYM = {
+        wK: "♔",
+        wQ: "♕",
+        wR: "♖",
+        wB: "♗",
+        wN: "♘",
+        wP: "♙",
+        bK: "♚",
+        bQ: "♛",
+        bR: "♜",
+        bB: "♝",
+        bN: "♞",
+        bP: "♟",
+        wD: "⚪",
+        wC: "🔵",
+        bD: "⚫",
+        bC: "🔴",
+      };
+      const VAL = {
+        P: 100,
+        N: 320,
+        B: 330,
+        R: 500,
+        Q: 900,
+        K: 20000,
+        D: 100,
+        C: 300,
+      };
+      const NAMES = {
+        K: "Roi",
+        Q: "Dame",
+        R: "Tour",
+        B: "Fou",
+        N: "Cavalier",
+        P: "Pion",
+        D: "Pion",
+        C: "Dame",
+      };
+
+      /* ══════════════════════════════════════════════
+   START / INIT
+══════════════════════════════════════════════ */
+      function startGame(type, mode) {
+        currentGameType = type;
+        currentGameMode = mode;
+        gameType = type;
+        gameMode = mode;
+        currentPlayer = "w";
+        selectedCell = null;
+        validMoves = [];
+        moveHistory = [];
+        capturedWhite = [];
+        capturedBlack = [];
+        enPassantTarget = null;
+        moveCount = 0;
+        lastMove = null;
+        pgnMoveList = [];
+        gameActive = true;
+        postCaptureChain = false;
+        chainPiece = null;
+        castlingRights = { wK: true, wQ: true, bK: true, bQ: true };
+        gameStats = { moves: 0, captures: 0, checks: 0, startTime: new Date() };
+        checkersMovesSinceCapture = 0;
+        checkersDrawCounter = 0;
+        boardPositionHistory = [];
+
+        BOARD_SIZE = type === "checkers" ? 10 : 8;
+        board = type === "chess" ? initChess() : initCheckers10();
+
+        document.getElementById("restart-btn").style.display = "";
+        const boardEl = document.getElementById("board");
+        boardEl.className =
+          type === "checkers" ? "checkers-board" : "chess-board";
+        document.getElementById("draw-info").style.display = "none";
+
+        renderBoard();
+        updateUI();
+        updateCap();
+        updateMatBar();
+        setStatusMsg("");
+        logSys(
+          `▶️ ${type === "chess" ? "Échecs" : "Dames Internationales 10×10"} — ${mode === "pvp" ? "2 Joueurs" : "vs IA"}`,
+        );
+        showToast(`Partie ${type === "chess" ? "Échecs" : "Dames"} lancée !`);
+        if (timerDuration > 0) startTimer();
+        if (mode === "pvc" && currentPlayer === "b") setTimeout(doAI, 700);
+        // Désactiver le mode test si on relance une partie
+        if (testModeActive) {
+          testModeActive = false;
+          document.getElementById("test-mode-bar").classList.remove("show");
+          document.getElementById("test-btn").classList.remove("active");
+        }
+      }
+
+      function restartGame() {
+        if (currentGameType) startGame(currentGameType, currentGameMode);
+      }
+
+      function initChess() {
+        const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+        const br = ["R", "N", "B", "Q", "K", "B", "N", "R"];
+        br.forEach((p, c) => {
+          b[0][c] = "b" + p;
+          b[7][c] = "w" + p;
+        });
+        for (let c = 0; c < 8; c++) {
+          b[1][c] = "bP";
+          b[6][c] = "wP";
+        }
+        return b;
+      }
+
+      /* Plateau 10x10 — pièces sur cases foncées (r+c impair) */
+      function initCheckers10() {
+        const b = Array.from({ length: 10 }, () => Array(10).fill(null));
+        for (let r = 0; r < 10; r++)
+          for (let c = 0; c < 10; c++) {
+            if ((r + c) % 2 === 1) {
+              // cases foncées
+              if (r < 4) b[r][c] = "bD";
+              else if (r > 5) b[r][c] = "wD";
+            }
+          }
+        return b;
+      }
+
+      /* ══════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════ */
+      function renderBoard() {
+        const el = document.getElementById("board");
+        el.innerHTML = "";
+        const N = BOARD_SIZE;
+
+        for (let ri = 0; ri < N; ri++) {
+          const r = boardFlipped ? N - 1 - ri : ri;
+          for (let ci = 0; ci < N; ci++) {
+            const c = boardFlipped ? N - 1 - ci : ci;
+            const cell = document.createElement("div");
+
+            if (gameType === "checkers") {
+              // Cases inactives (cases claires) sur damier international
+              if ((r + c) % 2 === 0) {
+                cell.className = "cell inactive";
+                cell.dataset.row = r;
+                cell.dataset.col = c;
+                // En god/test mode, permettre le clic même sur case claire
+                if (godModeActive || testModeActive) {
+                  cell.style.cursor = "pointer";
+                  cell.addEventListener("click", () => onCellClick(r, c));
+                }
+                el.appendChild(cell);
+                continue;
+              }
+            }
+            cell.className = "cell " + ((r + c) % 2 === 0 ? "light" : "dark");
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+
+            // Surbrillances normales
+            if (
+              selectedCell &&
+              selectedCell.row === r &&
+              selectedCell.col === c
+            )
+              cell.classList.add("selected");
+            if (
+              lastMove &&
+              ((lastMove.fr === r && lastMove.fc === c) ||
+                (lastMove.tr === r && lastMove.tc === c))
+            )
+              cell.classList.add("last-move");
+            const mv = validMoves.find((m) => m.row === r && m.col === c);
+            if (mv) {
+              cell.classList.add("moveable");
+              if (board[r][c] && board[r][c][0] !== currentPlayer)
+                cell.classList.add("has-enemy");
+            }
+            if (
+              gameType === "chess" &&
+              gameActive &&
+              !godModeActive &&
+              !testModeActive
+            ) {
+              if (board[r][c] === "wK" && isInCheck("w"))
+                cell.classList.add("in-danger");
+              if (board[r][c] === "bK" && isInCheck("b"))
+                cell.classList.add("in-danger");
+            }
+            // Surbrillance GOD MODE : cellule sélectionnée (or)
+            if (
+              godModeActive &&
+              godSelectedCell &&
+              godSelectedCell.r === r &&
+              godSelectedCell.c === c
+            ) {
+              cell.style.outline = "3px solid var(--accent)";
+              cell.style.outlineOffset = "-3px";
+              cell.style.zIndex = "4";
+            }
+            // Surbrillance MODE TEST : cellule sélectionnée (cyan)
+            if (
+              testModeActive &&
+              testSelectedCell &&
+              testSelectedCell.r === r &&
+              testSelectedCell.c === c
+            ) {
+              cell.style.outline = "3px solid #00ffcc";
+              cell.style.outlineOffset = "-3px";
+              cell.style.boxShadow = "0 0 12px rgba(0,255,200,0.6)";
+              cell.style.zIndex = "4";
+            }
+            const piece = board[r][c];
+            if (piece) {
+              const sp = document.createElement("span");
+              sp.className = "piece";
+              sp.textContent = SYM[piece] || "?";
+              cell.appendChild(sp);
+            }
+            cell.addEventListener("click", () => onCellClick(r, c));
+            el.appendChild(cell);
+          }
+        }
+        updateCoordDisplay();
+        updateDrawInfo();
+      }
+
+      /* ══════════════════════════════════════════════
+   DAMES INTERNATIONALES — LOGIQUE COMPLÈTE
+══════════════════════════════════════════════ */
+
+      /**
+       * Retourne tous les mouvements légaux pour un pion/dame de dames
+       * Implémente les règles internationales :
+       * - Capture obligatoire
+       * - Obligation de capturer le maximum de pièces
+       * - Dame à vol libre (déplacement illimité en diagonale)
+       * - Capture en arrière pour les pions
+       * - Retrait des pièces seulement à la fin de la rafle
+       * - On ne peut pas repasser sur une pièce déjà sautée
+       */
+      function getAllCheckersMoves(color, boardState = board) {
+        const captures = [];
+        const simples = [];
+        const N = BOARD_SIZE;
+
+        for (let r = 0; r < N; r++)
+          for (let c = 0; c < N; c++) {
+            const p = boardState[r][c];
+            if (!p || p[0] !== color) continue;
+
+            // Support des pièces d'échecs sur le damier
+            if (p[1] !== "D" && p[1] !== "C") {
+              const chMoves = getChessMoves(r, c, p, color);
+              chMoves.forEach((m) =>
+                simples.push({ fr: r, fc: c, ...m, captured: [], stops: [] }),
+              );
+              continue;
+            }
+
+            const isKing = p[1] === "C";
+            // God Mode : dame vol libre peut être désactivée
+            const useKingFly =
+              godModeActive && !godRules.queenFly ? false : isKing;
+            // Chercher captures depuis cette case
+            const chains = findCaptureChains(
+              r,
+              c,
+              boardState,
+              color,
+              useKingFly,
+              [],
+              [],
+            );
+            if (chains.length > 0) {
+              chains.forEach((ch) => captures.push({ fr: r, fc: c, ...ch }));
+            }
+            // En God Mode sans capture obligatoire, on ajoute aussi les simples
+            if (godModeActive && !godRules.mandatoryCapture) {
+              getSimpleMoves(r, c, color, useKingFly, boardState).forEach((m) =>
+                simples.push({ fr: r, fc: c, ...m }),
+              );
+            } else if (chains.length === 0) {
+              getSimpleMoves(r, c, color, useKingFly, boardState).forEach((m) =>
+                simples.push({ fr: r, fc: c, ...m }),
+              );
+            }
+          }
+
+        if (captures.length > 0) {
+          // Règle de la quantité maximale : garder uniquement les chemins avec le plus de captures
+          // God Mode : si maxCapture désactivé, retourner toutes les captures
+          if (godModeActive && !godRules.maxCapture) {
+            if (godModeActive && !godRules.mandatoryCapture)
+              return [...captures, ...simples];
+            return captures;
+          }
+          const maxCap = Math.max(...captures.map((m) => m.captured.length));
+          const filtered = captures.filter((m) => m.captured.length === maxCap);
+          if (godModeActive && !godRules.mandatoryCapture)
+            return [...filtered, ...simples];
+          return filtered;
+        }
+        return simples;
+      }
+
+      /**
+       * Déplacements simples (sans capture) pour dames internationales
+       */
+      function getSimpleMoves(r, c, color, isKing, boardState = board) {
+        const moves = [];
+        const N = BOARD_SIZE;
+        const dirs = isKing
+          ? [
+              [-1, -1],
+              [-1, 1],
+              [1, -1],
+              [1, 1],
+            ]
+          : color === "w"
+            ? [
+                [-1, -1],
+                [-1, 1],
+              ]
+            : [
+                [1, -1],
+                [1, 1],
+              ]; // pions seulement en avant
+
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr,
+            nc = c + dc;
+          while (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+            if (boardState[nr][nc]) break; // bloqué
+            moves.push({ row: nr, col: nc, captured: [], stops: [] });
+            if (!isKing) break; // pion: 1 case seulement
+            nr += dr;
+            nc += dc;
+          }
+        }
+        return moves;
+      }
+
+      /**
+       * Recherche récursive de toutes les chaînes de capture possibles depuis (r,c)
+       * captured = liste des {r,c} de pièces déjà sautées dans cette chaîne (pas encore retirées)
+       * visited = cases déjà visitées par la pièce
+       * Retourne : [{row, col, captured:[{r,c}], stops:[]}]
+       */
+      function findCaptureChains(
+        r,
+        c,
+        boardState,
+        color,
+        isKing,
+        captured,
+        visited,
+      ) {
+        const N = BOARD_SIZE;
+        const dirs = [
+          [-1, -1],
+          [-1, 1],
+          [1, -1],
+          [1, 1],
+        ];
+        const enemy = color === "w" ? "b" : "w";
+        let results = [];
+
+        for (const [dr, dc] of dirs) {
+          // Chercher une pièce ennemie à sauter
+          let nr = r + dr,
+            nc = c + dc;
+          while (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+            const target = boardState[nr][nc];
+            if (target) {
+              if (target[0] === enemy) {
+                // Vérifie qu'on ne repasse pas sur une pièce déjà sautée
+                const alreadyCaptured = captured.some(
+                  (p) => p.r === nr && p.c === nc,
+                );
+                if (!alreadyCaptured) {
+                  // Cherche une case vide derrière
+                  let lr = nr + dr,
+                    lc = nc + dc;
+                  while (lr >= 0 && lr < N && lc >= 0 && lc < N) {
+                    if (
+                      boardState[lr][lc] &&
+                      !captured.some((p) => p.r === lr && p.c === lc)
+                    ) {
+                      break; // bloqué (pas par une pièce déjà sautée)
+                    }
+                    if (
+                      !boardState[lr][lc] ||
+                      captured.some((p) => p.r === lr && p.c === lc)
+                    ) {
+                      // Case vide (ou pièce déjà sautée traitée comme vide) — on peut atterrir ici
+                      const isVacant =
+                        !boardState[lr][lc] ||
+                        captured.some((p) => p.r === lr && p.c === lc);
+                      if (isVacant) {
+                        const newCaptured = [...captured, { r: nr, c: nc }];
+                        const newVisited = [...visited, { r: lr, c: lc }];
+                        // Cherche d'autres captures depuis (lr,lc)
+                        const sub = findCaptureChains(
+                          lr,
+                          lc,
+                          boardState,
+                          color,
+                          isKing,
+                          newCaptured,
+                          newVisited,
+                        );
+                        if (sub.length > 0) {
+                          sub.forEach((s) =>
+                            results.push({
+                              row: s.row,
+                              col: s.col,
+                              captured: s.captured,
+                              stops: [...s.stops, { r: lr, c: lc }],
+                            }),
+                          );
+                        } else {
+                          // Terminus de la rafle : atterrir ici
+                          results.push({
+                            row: lr,
+                            col: lc,
+                            captured: newCaptured,
+                            stops: [{ r: lr, c: lc }],
+                          });
+                        }
+                        if (!isKing) break; // pion: 1 case derrière seulement
+                        lr += dr;
+                        lc += dc;
+                      } else break;
+                    }
+                  }
+                }
+              }
+              break; // pièce alliée ou déjà sautée — stop
+            }
+            if (!isKing) break; // pion : on ne cherche qu'à 1 case
+            nr += dr;
+            nc += dc;
+          }
+        }
+
+        // Dédupliquer les résultats (même destination, même nombre de captures)
+        const deduped = [];
+        const seen = new Set();
+        for (const r2 of results) {
+          const key = `${r2.row},${r2.col},${r2.captured.map((p) => p.r + "," + p.c).join("|")}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            deduped.push(r2);
+          }
+        }
+        return deduped;
+      }
+
+      /**
+       * Mouvements légaux pour la pièce en (r,c) aux dames
+       * En mode rafle, seule la pièce qui rafe peut jouer
+       */
+      function getCheckersLegal(r, c) {
+        const piece = board[r][c];
+        if (!piece) return [];
+        const color = piece[0];
+
+        // Support des pièces d'échecs sur le damier
+        if (piece[1] !== "D" && piece[1] !== "C") {
+          return getChessMoves(r, c, piece, color).map((m) => ({
+            ...m,
+            captured: [],
+            stops: [],
+          }));
+        }
+
+        const isKing = piece[1] === "C";
+
+        // Si on est en rafle en cours, cette pièce doit continuer
+        if (postCaptureChain && chainPiece) {
+          if (chainPiece.r !== r || chainPiece.c !== c) return [];
+        }
+
+        // Obtenir tous les mouvements possibles pour toute la couleur
+        const allMoves = getAllCheckersMoves(color);
+
+        // Filtrer pour cette pièce
+        const pieceMoves = allMoves.filter((m) => m.fr === r && m.fc === c);
+        return pieceMoves.map((m) => ({
+          row: m.row,
+          col: m.col,
+          captured: m.captured,
+          stops: m.stops,
+        }));
+      }
+
+      /* ══════════════════════════════════════════════
+   CHESS — LOGIQUE (inchangée)
+══════════════════════════════════════════════ */
+      function getLegal(r, c) {
+        if (!board[r][c]) return [];
+        if (gameType === "checkers") return getCheckersLegal(r, c);
+        const piece = board[r][c],
+          color = piece[0];
+        const rawMoves = getChessMoves(r, c, piece, color);
+        // God Mode sans contrainte légale : pas de filtrage
+        if (godModeActive && !godRules.legalOnly) return rawMoves;
+        return rawMoves.filter(
+          (m) => !wouldLeaveKingInCheck(r, c, m.row, m.col, color),
+        );
+      }
+
+      function getChessMoves(r, c, piece, color) {
+        const type = piece[1],
+          moves = [],
+          enemy = color === "w" ? "b" : "w";
+        const N = BOARD_SIZE;
+        function push(nr, nc) {
+          if (nr < 0 || nr >= N || nc < 0 || nc >= N) return false;
+          if (board[nr][nc] && board[nr][nc][0] === color) return false;
+          moves.push({ row: nr, col: nc });
+          return !board[nr][nc];
+        }
+        function slide(dr, dc) {
+          let nr = r + dr,
+            nc = c + dc;
+          while (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+            if (board[nr][nc]) {
+              if (board[nr][nc][0] !== color) moves.push({ row: nr, col: nc });
+              break;
+            }
+            moves.push({ row: nr, col: nc });
+            nr += dr;
+            nc += dc;
+          }
+        }
+        switch (type) {
+          case "P": {
+            const fwdDir = color === "w" ? -1 : 1,
+              startR = color === "w" ? N - 2 : 1;
+            if (r + fwdDir >= 0 && r + fwdDir < N && !board[r + fwdDir][c]) {
+              moves.push({ row: r + fwdDir, col: c });
+              if (r === startR && !board[r + 2 * fwdDir][c])
+                moves.push({ row: r + 2 * fwdDir, col: c });
+            }
+            for (const dc of [-1, 1]) {
+              const nr = r + fwdDir,
+                nc = c + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+                if (board[nr][nc] && board[nr][nc][0] === enemy)
+                  moves.push({ row: nr, col: nc });
+                if (
+                  enPassantTarget &&
+                  enPassantTarget.row === nr &&
+                  enPassantTarget.col === nc
+                )
+                  moves.push({ row: nr, col: nc, enPassant: true });
+              }
+            }
+            break;
+          }
+          case "N":
+            [
+              [-2, -1],
+              [-2, 1],
+              [-1, -2],
+              [-1, 2],
+              [1, -2],
+              [1, 2],
+              [2, -1],
+              [2, 1],
+            ].forEach(([dr, dc]) => push(r + dr, c + dc));
+            break;
+          case "B":
+            slide(-1, -1);
+            slide(-1, +1);
+            slide(+1, -1);
+            slide(+1, +1);
+            break;
+          case "R":
+            slide(-1, 0);
+            slide(+1, 0);
+            slide(0, -1);
+            slide(0, +1);
+            break;
+          case "Q":
+            slide(-1, -1);
+            slide(-1, +1);
+            slide(+1, -1);
+            slide(+1, +1);
+            slide(-1, 0);
+            slide(+1, 0);
+            slide(0, -1);
+            slide(0, +1);
+            break;
+          case "K": {
+            for (const dr of [-1, 0, 1])
+              for (const dc of [-1, 0, 1]) if (dr || dc) push(r + dr, c + dc);
+            if (!isInCheck(color)) {
+              if (
+                castlingRights[color + "K"] &&
+                !board[r][c + 1] &&
+                !board[r][c + 2] &&
+                !isCellAttacked(r, c + 1, color) &&
+                !isCellAttacked(r, c + 2, color)
+              )
+                moves.push({ row: r, col: c + 2, castle: "K" });
+              if (
+                castlingRights[color + "Q"] &&
+                !board[r][c - 1] &&
+                !board[r][c - 2] &&
+                !board[r][c - 3] &&
+                !isCellAttacked(r, c - 1, color) &&
+                !isCellAttacked(r, c - 2, color)
+              )
+                moves.push({ row: r, col: c - 2, castle: "Q" });
+            }
+            break;
+          }
+        }
+        return moves;
+      }
+
+      function isInCheck(color) {
+        let kr = -1,
+          kc = -1;
+        const N = BOARD_SIZE;
+        for (let r = 0; r < N; r++)
+          for (let c = 0; c < N; c++)
+            if (board[r][c] === color + "K") {
+              kr = r;
+              kc = c;
+            }
+        if (kr === -1) return false;
+        return isCellAttacked(kr, kc, color);
+      }
+      function isCellAttacked(r, c, color) {
+        const enemy = color === "w" ? "b" : "w";
+        const N = BOARD_SIZE;
+        for (let er = 0; er < N; er++)
+          for (let ec = 0; ec < N; ec++) {
+            if (board[er][ec] && board[er][ec][0] === enemy) {
+              const raw = getRawMoves(er, ec, board[er][ec], enemy);
+              if (raw.some((m) => m.row === r && m.col === c)) return true;
+            }
+          }
+        return false;
+      }
+      function getRawMoves(r, c, piece, color) {
+        const type = piece[1],
+          moves = [];
+        const N = BOARD_SIZE;
+        function push(nr, nc) {
+          if (nr < 0 || nr >= N || nc < 0 || nc >= N) return false;
+          if (board[nr][nc] && board[nr][nc][0] === color) return false;
+          moves.push({ row: nr, col: nc });
+          return !board[nr][nc];
+        }
+        function slide(dr, dc) {
+          let nr = r + dr,
+            nc = c + dc;
+          while (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+            if (board[nr][nc]) {
+              if (board[nr][nc][0] !== color) moves.push({ row: nr, col: nc });
+              break;
+            }
+            moves.push({ row: nr, col: nc });
+            nr += dr;
+            nc += dc;
+          }
+        }
+        switch (type) {
+          case "P": {
+            const fwdDir = color === "w" ? -1 : 1;
+            for (const dc of [-1, 1]) {
+              const nr = r + fwdDir,
+                nc = c + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N)
+                moves.push({ row: nr, col: nc });
+            }
+            break;
+          }
+          case "N":
+            [
+              [-2, -1],
+              [-2, 1],
+              [-1, -2],
+              [-1, 2],
+              [1, -2],
+              [1, 2],
+              [2, -1],
+              [2, 1],
+            ].forEach(([dr, dc]) => push(r + dr, c + dc));
+            break;
+          case "B":
+            slide(-1, -1);
+            slide(-1, +1);
+            slide(+1, -1);
+            slide(+1, +1);
+            break;
+          case "R":
+            slide(-1, 0);
+            slide(+1, 0);
+            slide(0, -1);
+            slide(0, +1);
+            break;
+          case "Q":
+            slide(-1, -1);
+            slide(-1, +1);
+            slide(+1, -1);
+            slide(+1, +1);
+            slide(-1, 0);
+            slide(+1, 0);
+            slide(0, -1);
+            slide(0, +1);
+            break;
+          case "K":
+            for (const dr of [-1, 0, 1])
+              for (const dc of [-1, 0, 1]) if (dr || dc) push(r + dr, c + dc);
+            break;
+        }
+        return moves;
+      }
+      function wouldLeaveKingInCheck(fr, fc, tr, tc, color) {
+        // God Mode : si détection échec désactivée
+        if (godModeActive && !godRules.checkEnabled) return false;
+        const sf = board[fr][fc],
+          st = board[tr][tc];
+        board[tr][tc] = board[fr][fc];
+        board[fr][fc] = null;
+        let epCapture = null;
+        if (sf && sf[1] === "P" && tr !== fr && tc !== fc && !st) {
+          epCapture = { r: fr, c: tc, p: board[fr][tc] };
+          board[fr][tc] = null;
+        }
+        const inCheck = isInCheck(color);
+        board[fr][fc] = sf;
+        board[tr][tc] = st;
+        if (epCapture) board[epCapture.r][epCapture.c] = epCapture.p;
+        return inCheck;
+      }
+      function getAllMovesForColor(color) {
+        if (gameType === "checkers") return getAllCheckersMoves(color);
+        const all = [];
+        const N = BOARD_SIZE;
+        for (let r = 0; r < N; r++)
+          for (let c = 0; c < N; c++) {
+            if (board[r][c] && board[r][c][0] === color) {
+              getLegal(r, c).forEach((m) => all.push({ fr: r, fc: c, ...m }));
+            }
+          }
+        return all;
+      }
+
+      /* ══════════════════════════════════════════════
+   CLICK HANDLER
+══════════════════════════════════════════════ */
+      function onCellClick(r, c) {
+        // MODE TEST : déplacement libre
+        if (testModeActive) {
+          onTestClick(r, c);
+          return;
+        }
+        // GOD MODE : sélection de cellule pour transformation
+        if (godModeActive) {
+          godSelectCell(r, c);
+          return;
+        }
+        if (!gameActive) return;
+        if (gameType === "checkers" && (r + c) % 2 === 0) return; // case claire inactive
+
+        const piece = board[r][c];
+
+        if (selectedCell) {
+          const move = validMoves.find((m) => m.row === r && m.col === c);
+          if (move) {
+            makeMove(selectedCell.row, selectedCell.col, r, c, move);
+            selectedCell = null;
+            validMoves = [];
+            return;
+          }
+          if (piece && piece[0] === currentPlayer && !postCaptureChain) {
+            selectPiece(r, c);
+            return;
+          }
+          selectedCell = null;
+          validMoves = [];
+          renderBoard();
+          return;
+        }
+        if (piece && piece[0] === currentPlayer) selectPiece(r, c);
+      }
+
+      function selectPiece(r, c) {
+        selectedCell = { row: r, col: c };
+        validMoves = getLegal(r, c);
+        renderBoard();
+      }
+
+      /* ══════════════════════════════════════════════
+   MAKE MOVE
+══════════════════════════════════════════════ */
+      function makeMove(fr, fc, tr, tc, moveData = {}) {
+        const piece = board[fr][fc];
+        const captured = board[tr][tc];
+        moveHistory.push({
+          board: board.map((r) => [...r]),
+          currentPlayer,
+          enPassantTarget,
+          castlingRights: { ...castlingRights },
+          captured,
+          capturedWhite: [...capturedWhite],
+          capturedBlack: [...capturedBlack],
+          moveCount,
+          lastMove,
+          pgnMoveList: [...pgnMoveList],
+          postCaptureChain,
+          chainPiece: chainPiece ? { ...chainPiece } : null,
+          checkersMovesSinceCapture,
+          checkersDrawCounter,
+          boardPositionHistory: [...boardPositionHistory],
+        });
+        animateMove(fr, fc, tr, tc, piece, () =>
+          applyMove(fr, fc, tr, tc, moveData, piece, captured),
+        );
+      }
+
+      function animateMove(fr, fc, tr, tc, piece, callback) {
+        const boardEl = document.getElementById("board");
+        const cells = boardEl.querySelectorAll(".cell");
+        const N = BOARD_SIZE;
+        const ri = boardFlipped ? N - 1 - fr : fr,
+          ci = boardFlipped ? N - 1 - fc : fc;
+        const tri = boardFlipped ? N - 1 - tr : tr,
+          tci = boardFlipped ? N - 1 - tc : tc;
+        const fromCell = cells[ri * N + ci];
+        const toCell = cells[tri * N + tci];
+        if (!fromCell || !toCell) {
+          callback();
+          return;
+        }
+        const fromRect = fromCell.getBoundingClientRect();
+        const toRect = toCell.getBoundingClientRect();
+        const pieceEl = fromCell.querySelector(".piece");
+        if (pieceEl) pieceEl.style.opacity = "0";
+        const fly = document.createElement("div");
+        const sz = fromRect.width * 0.72;
+        fly.style.cssText = `position:fixed;left:${fromRect.left + fromRect.width / 2}px;top:${fromRect.top + fromRect.height / 2}px;font-size:${sz}px;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);filter:drop-shadow(2px 4px 12px rgba(0,0,0,0.9));transition:left 0.22s cubic-bezier(0.4,0,0.2,1),top 0.22s cubic-bezier(0.4,0,0.2,1);will-change:left,top;`;
+        fly.textContent = SYM[piece] || "?";
+        document.body.appendChild(fly);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            fly.style.left = `${toRect.left + toRect.width / 2}px`;
+            fly.style.top = `${toRect.top + toRect.height / 2}px`;
+          }),
+        );
+        setTimeout(() => {
+          document.body.removeChild(fly);
+          callback();
+        }, 240);
+      }
+
+      function applyMove(fr, fc, tr, tc, moveData, piece, capturedPiece) {
+        // En checkers, si c'est une pièce d'échecs qui a été jouée, appliquer ses règles
+        if (
+          gameType === "chess" ||
+          (piece && piece[1] !== "D" && piece[1] !== "C")
+        ) {
+          applyChessMove(fr, fc, tr, tc, moveData, piece, capturedPiece);
+        } else {
+          applyCheckersMove(fr, fc, tr, tc, moveData, piece);
+        }
+      }
+
+      /* ── CHESS APPLY ── */
+      function applyChessMove(fr, fc, tr, tc, moveData, piece, capturedPiece) {
+        if (capturedPiece) {
+          if (capturedPiece[0] === "w") capturedWhite.push(capturedPiece);
+          else capturedBlack.push(capturedPiece);
+          gameStats.captures++;
+        }
+        board[tr][tc] = piece;
+        board[fr][fc] = null;
+        lastMove = { fr, fc, tr, tc };
+
+        if (moveData.enPassant) {
+          board[fr][tc] = null;
+          if (piece[0] === "w") capturedBlack.push("bP");
+          else capturedWhite.push("wP");
+          gameStats.captures++;
+        }
+        enPassantTarget =
+          piece[1] === "P" && Math.abs(tr - fr) === 2
+            ? { row: (fr + tr) / 2, col: fc }
+            : null;
+
+        if (moveData.castle) {
+          const rfc = moveData.castle === "K" ? 7 : 0,
+            rtc = moveData.castle === "K" ? tc - 1 : tc + 1;
+          board[tr][rtc] = board[tr][rfc];
+          board[tr][rfc] = null;
+        }
+        if (piece === "wK") {
+          castlingRights.wK = false;
+          castlingRights.wQ = false;
+        }
+        if (piece === "bK") {
+          castlingRights.bK = false;
+          castlingRights.bQ = false;
+        }
+        if (piece === "wR" && fc === 7) castlingRights.wK = false;
+        if (piece === "wR" && fc === 0) castlingRights.wQ = false;
+        if (piece === "bR" && fc === 7) castlingRights.bK = false;
+        if (piece === "bR" && fc === 0) castlingRights.bQ = false;
+
+        if (piece[1] === "P" && (tr === 0 || tr === 7)) {
+          // God Mode : si promotion désactivée, convertir auto en Dame
+          if (godModeActive && !godRules.promoEnabled) {
+            board[tr][tc] = piece[0] + "Q";
+            logSys(`⚡ God: Promotion auto → ${SYM[piece[0] + "Q"]}`);
+          } else {
+            showPromoDlg(tr, tc, piece[0]);
+            return;
+          }
+        }
+
+        moveCount++;
+        gameStats.moves++;
+        const nota = buildNotation(
+          piece,
+          fr,
+          fc,
+          tr,
+          tc,
+          !!capturedPiece,
+          moveData,
+        );
+        pgnMoveList.push(nota);
+        logMove(piece, fr, fc, tr, tc, !!capturedPiece, moveData, nota);
+        finishChessMove();
+      }
+
+      function finishChessMove() {
+        const next = currentPlayer === "w" ? "b" : "w";
+        const nm = getAllMovesForColor(next),
+          inC = isInCheck(next);
+        if (nm.length === 0) {
+          gameActive = false;
+          stopTimer();
+          const w = currentPlayer === "w" ? "Blancs" : "Noirs";
+          logSys(inC ? `♟ ÉCHEC ET MAT — ${w} gagnent !` : "⚖ PAT — Nulle !");
+          showResultDlg(
+            inC ? "♟ Échec et Mat !" : "⚖ Pat !",
+            inC
+              ? `Les ${next === "w" ? "blancs" : "noirs"} sont mat.`
+              : "Aucun coup légal, partie nulle.",
+            inC ? currentPlayer : null,
+          );
+          renderBoard();
+          return;
+        }
+        if (inC) {
+          setStatusMsg(`⚠ ÉCHEC au roi ${next === "w" ? "blanc" : "noir"} !`);
+          gameStats.checks++;
+          showToast("♟ Échec !");
+        } else setStatusMsg("");
+        currentPlayer = next;
+        renderBoard();
+        updateUI();
+        updateCap();
+        updateMatBar();
+        if (gameMode === "pvc" && currentPlayer === "b" && gameActive) {
+          document.getElementById("ai-think").style.display = "block";
+          setTimeout(
+            () => {
+              doAI();
+              document.getElementById("ai-think").style.display = "none";
+            },
+            aiLevel === "expert" ? 120 : 350,
+          );
+        }
+      }
+
+      /* ── CHECKERS APPLY (Règles Internationales) ── */
+      function applyCheckersMove(fr, fc, tr, tc, moveData, piece) {
+        const color = piece[0];
+        const hasCaptures = moveData.captured && moveData.captured.length > 0;
+
+        // Déplacer la pièce
+        board[tr][tc] = piece;
+        board[fr][fc] = null;
+        lastMove = { fr, fc, tr, tc };
+
+        // Si c'est une rafle, retirer les pièces capturées SEULEMENT à la fin
+        if (hasCaptures) {
+          moveData.captured.forEach((cap) => {
+            const capPiece = board[cap.r][cap.c];
+            if (capPiece) {
+              if (capPiece[0] === "w") capturedWhite.push(capPiece);
+              else capturedBlack.push(capPiece);
+              gameStats.captures++;
+            }
+            board[cap.r][cap.c] = null;
+          });
+          checkersDrawCounter = 0; // capture = reset compteur
+        } else {
+          // Déplacement simple
+          const isQueenMove = piece[1] === "C";
+          if (isQueenMove) checkersDrawCounter++;
+          else checkersDrawCounter = 0; // mouvement de pion = reset
+        }
+
+        // Promotion : pion arrivant à la dernière rangée adverse
+        // Un pion ne peut être couronné QUE s'il termine son mouvement sur la dernière rangée
+        const N = BOARD_SIZE;
+        const canPromote = !godModeActive || godRules.checkersPromo;
+        if (canPromote && board[tr][tc] === "wD" && tr === 0) {
+          board[tr][tc] = "wC";
+          logSys("⭐ Dame blanche couronnée !");
+          checkersDrawCounter = 0; // promotion = reset
+        }
+        if (canPromote && board[tr][tc] === "bD" && tr === N - 1) {
+          board[tr][tc] = "bC";
+          logSys("⭐ Dame noire couronnée !");
+          checkersDrawCounter = 0;
+        }
+
+        moveCount++;
+        gameStats.moves++;
+        const nota = `${toFile10(fc)}${toRank10(fr, N)}-${toFile10(tc)}${toRank10(tr, N)}`;
+        pgnMoveList.push(nota);
+        logCheckersMove(piece, fr, fc, tr, tc, moveData.captured || []);
+
+        // Enregistrer la position pour règle des 3 répétitions
+        const posKey = boardToKey();
+        boardPositionHistory.push(posKey);
+        const posCount = boardPositionHistory.filter(
+          (k) => k === posKey,
+        ).length;
+
+        // Vérifier règle de nulle
+        const applyDraw25 = !godModeActive || godRules.draw25;
+        if (applyDraw25 && checkersDrawCounter >= 25) {
+          gameActive = false;
+          stopTimer();
+          logSys("⚖ Nulle — 25 coups sans capture ni pion déplacé.");
+          showResultDlg(
+            "⚖ Nulle !",
+            "25 coups sans capture ni pion déplacé.",
+            null,
+          );
+          renderBoard();
+          return;
+        }
+        if (posCount >= 3) {
+          gameActive = false;
+          stopTimer();
+          logSys("⚖ Nulle — Triple répétition de position.");
+          showResultDlg(
+            "⚖ Nulle !",
+            "La même position s'est répétée 3 fois.",
+            null,
+          );
+          renderBoard();
+          return;
+        }
+
+        // Vérifier victoire / blocage
+        const next = color === "w" ? "b" : "w";
+        const nextMoves = getAllCheckersMoves(next);
+        let nextCount = 0;
+        const N2 = BOARD_SIZE;
+        for (let r = 0; r < N2; r++)
+          for (let c = 0; c < N2; c++)
+            if (board[r][c] && board[r][c][0] === next) nextCount++;
+
+        if (nextCount === 0 || nextMoves.length === 0) {
+          gameActive = false;
+          stopTimer();
+          const w = color === "w" ? "Blancs" : "Noirs";
+          logSys(`🔴 Victoire — ${w} gagnent !`);
+          showResultDlg(
+            "🔴 Victoire !",
+            nextCount === 0
+              ? "Toutes les pièces adverses capturées !"
+              : "Adversaire bloqué !",
+            color,
+          );
+          renderBoard();
+          return;
+        }
+
+        // Vérifier configurations spéciales de nulle (3 dames vs 1 dame)
+        checkSpecialDrawConditions(color, next);
+
+        postCaptureChain = false;
+        chainPiece = null;
+        currentPlayer = next;
+        renderBoard();
+        updateUI();
+        updateCap();
+        updateMatBar();
+
+        if (gameMode === "pvc" && currentPlayer === "b" && gameActive) {
+          document.getElementById("ai-think").style.display = "block";
+          const delay = ["expert", "master", "champion"].includes(aiLevel)
+            ? 150
+            : 400;
+          setTimeout(() => {
+            doAICheckers();
+            document.getElementById("ai-think").style.display = "none";
+          }, delay);
+        }
+      }
+
+      /* Vérification nulle 3D vs 1D (16 coups max) */
+      let queenEndgameCounter = 0,
+        queenEndgameLimit = false,
+        queenEndgameStart = 0;
+      function checkSpecialDrawConditions(colorJustMoved, nextColor) {
+        const queens = { w: 0, b: 0, wPawns: 0, bPawns: 0 };
+        const N = BOARD_SIZE;
+        for (let r = 0; r < N; r++)
+          for (let c = 0; c < N; c++) {
+            const p = board[r][c];
+            if (!p) continue;
+            if (p === "wC") queens.w++;
+            else if (p === "bC") queens.b++;
+            else if (p === "wD") queens.wPawns++;
+            else if (p === "bD") queens.bPawns++;
+          }
+        // 3 dames vs 1 dame : 16 coups
+        if (!queenEndgameLimit) {
+          if (
+            (queens.w >= 3 &&
+              queens.wPawns === 0 &&
+              queens.b === 1 &&
+              queens.bPawns === 0) ||
+            (queens.b >= 3 &&
+              queens.bPawns === 0 &&
+              queens.w === 1 &&
+              queens.wPawns === 0)
+          ) {
+            queenEndgameLimit = true;
+            queenEndgameCounter = 0;
+            queenEndgameStart = moveCount;
+            logSys("⏱ 3 Dames vs 1 Dame — 16 coups pour conclure !");
+            showToast("⏱ Règle des 16 coups activée !");
+          }
+        } else {
+          const elapsed = moveCount - queenEndgameStart;
+          if (elapsed >= 32) {
+            // 32 demi-coups = 16 coups complets
+            gameActive = false;
+            stopTimer();
+            logSys("⚖ Nulle — 3 Dames vs 1 Dame : 16 coups dépassés.");
+            showResultDlg(
+              "⚖ Nulle !",
+              "La règle des 16 coups (3 Dames vs 1 Dame) est expirée.",
+              null,
+            );
+            renderBoard();
+            return;
+          }
+          // Vérifier si la configuration a changé (une prise)
+          if (
+            !(
+              queens.w >= 3 &&
+              queens.wPawns === 0 &&
+              queens.b === 1 &&
+              queens.bPawns === 0
+            ) &&
+            !(
+              queens.b >= 3 &&
+              queens.bPawns === 0 &&
+              queens.w === 1 &&
+              queens.wPawns === 0
+            )
+          ) {
+            queenEndgameLimit = false;
+          }
+        }
+        // 2 dames vs 1 dame = nulle immédiate (config spéciale)
+        if (
+          queens.w === 2 &&
+          queens.wPawns === 0 &&
+          queens.b === 1 &&
+          queens.bPawns === 0 &&
+          colorJustMoved === "w"
+        ) {
+          // Nulle seulement si aucune capture immédiate possible
+          const whiteMoves = getAllCheckersMoves("w");
+          if (!whiteMoves.some((m) => m.captured && m.captured.length > 0)) {
+            gameActive = false;
+            stopTimer();
+            logSys("⚖ Nulle — 2 Dames vs 1 Dame : configuration de nulle.");
+            showResultDlg(
+              "⚖ Nulle !",
+              "2 Dames contre 1 Dame : partie nulle.",
+              null,
+            );
+            renderBoard();
+          }
+        }
+      }
+
+      function boardToKey() {
+        return (
+          board.map((r) => r.map((c) => c || ".").join("")).join("|") +
+          currentPlayer
+        );
+      }
+
+      /* ══════════════════════════════════════════════
+   AI — ÉCHECS
+══════════════════════════════════════════════ */
+      function doAI() {
+        if (!gameActive || currentPlayer !== "b") return;
+        if (gameType === "checkers") {
+          doAICheckers();
+          return;
+        }
+        const depthMap = {
+          easy: 1,
+          normal: 2,
+          expert: 3,
+          master: 4,
+          champion: 5,
+        };
+        const depth = depthMap[aiLevel] || 2;
+        if (aiLevel === "easy" && Math.random() < 0.45) {
+          const mv = getAllMovesForColor("b");
+          if (!mv.length) return;
+          const m = mv[Math.floor(Math.random() * mv.length)];
+          makeMove(m.fr, m.fc, m.row, m.col, m);
+          return;
+        }
+        const r = minimax(depth, -Infinity, +Infinity, true);
+        if (r.move)
+          makeMove(r.move.fr, r.move.fc, r.move.row, r.move.col, r.move);
+      }
+
+      function minimax(depth, alpha, beta, max) {
+        if (depth === 0)
+          return { score: qSearch(alpha, beta, max), move: null };
+        const color = max ? "b" : "w";
+        const moves = getAllMovesForColor(color);
+        if (!moves.length) {
+          if (isInCheck(color))
+            return { score: max ? -50000 : +50000, move: null };
+          return { score: 0, move: null };
+        }
+        moves.sort(
+          (a, b) =>
+            (VAL[board[b.row][b.col]?.[1]] || 0) -
+            (VAL[board[a.row][a.col]?.[1]] || 0),
+        );
+        let best = null,
+          bScore = max ? -Infinity : +Infinity;
+        for (const m of moves) {
+          const sb = board.map((r) => [...r]),
+            sep = enPassantTarget,
+            scr = { ...castlingRights };
+          board[m.row][m.col] = board[m.fr][m.fc];
+          board[m.fr][m.fc] = null;
+          if (m.castle) {
+            const rfc = m.castle === "K" ? 7 : 0,
+              rtc = m.castle === "K" ? m.col - 1 : m.col + 1;
+            board[m.row][rtc] = board[m.row][rfc];
+            board[m.row][rfc] = null;
+          }
+          if (board[m.row][m.col] === "bP" && m.row === 7)
+            board[m.row][m.col] = "bQ";
+          if (board[m.row][m.col] === "wP" && m.row === 0)
+            board[m.row][m.col] = "wQ";
+          const r = minimax(depth - 1, alpha, beta, !max);
+          board = sb;
+          enPassantTarget = sep;
+          castlingRights = scr;
+          if (max) {
+            if (r.score > bScore) {
+              bScore = r.score;
+              best = m;
+            }
+            alpha = Math.max(alpha, bScore);
+          } else {
+            if (r.score < bScore) {
+              bScore = r.score;
+              best = m;
+            }
+            beta = Math.min(beta, bScore);
+          }
+          if (beta <= alpha) break;
+        }
+        return { score: bScore, move: best };
+      }
+
+      function qSearch(alpha, beta, max, d = 0) {
+        const sp = evalBoard();
+        if (d > 4) return sp;
+        if (max) {
+          if (sp >= beta) return beta;
+          alpha = Math.max(alpha, sp);
+        } else {
+          if (sp <= alpha) return alpha;
+          beta = Math.min(beta, sp);
+        }
+        const color = max ? "b" : "w";
+        const moves = getAllMovesForColor(color).filter(
+          (m) => board[m.row][m.col],
+        );
+        for (const m of moves) {
+          const sb = board.map((r) => [...r]),
+            sep = enPassantTarget,
+            scr = { ...castlingRights };
+          board[m.row][m.col] = board[m.fr][m.fc];
+          board[m.fr][m.fc] = null;
+          const s = qSearch(alpha, beta, !max, d + 1);
+          board = sb;
+          enPassantTarget = sep;
+          castlingRights = scr;
+          if (max) {
+            alpha = Math.max(alpha, s);
+            if (alpha >= beta) return beta;
+          } else {
+            beta = Math.min(beta, s);
+            if (beta <= alpha) return alpha;
+          }
+        }
+        return max ? alpha : beta;
+      }
+
+      const PT = {
+        P: [
+          [0, 0, 0, 0, 0, 0, 0, 0],
+          [50, 50, 50, 50, 50, 50, 50, 50],
+          [10, 10, 20, 30, 30, 20, 10, 10],
+          [5, 5, 10, 25, 25, 10, 5, 5],
+          [0, 0, 0, 20, 20, 0, 0, 0],
+          [5, -5, -10, 0, 0, -10, -5, 5],
+          [5, 10, 10, -20, -20, 10, 10, 5],
+          [0, 0, 0, 0, 0, 0, 0, 0],
+        ],
+        N: [
+          [-50, -40, -30, -30, -30, -30, -40, -50],
+          [-40, -20, 0, 0, 0, 0, -20, -40],
+          [-30, 0, 10, 15, 15, 10, 0, -30],
+          [-30, 5, 15, 20, 20, 15, 5, -30],
+          [-30, 0, 15, 20, 20, 15, 0, -30],
+          [-30, 5, 10, 15, 15, 10, 5, -30],
+          [-40, -20, 0, 5, 5, 0, -20, -40],
+          [-50, -40, -30, -30, -30, -30, -40, -50],
+        ],
+        B: [
+          [-20, -10, -10, -10, -10, -10, -10, -20],
+          [-10, 0, 0, 0, 0, 0, 0, -10],
+          [-10, 0, 5, 10, 10, 5, 0, -10],
+          [-10, 5, 5, 10, 10, 5, 5, -10],
+          [-10, 0, 10, 10, 10, 10, 0, -10],
+          [-10, 10, 10, 10, 10, 10, 10, -10],
+          [-10, 5, 0, 0, 0, 0, 5, -10],
+          [-20, -10, -10, -10, -10, -10, -10, -20],
+        ],
+        R: [
+          [0, 0, 0, 0, 0, 0, 0, 0],
+          [5, 10, 10, 10, 10, 10, 10, 5],
+          [-5, 0, 0, 0, 0, 0, 0, -5],
+          [-5, 0, 0, 0, 0, 0, 0, -5],
+          [-5, 0, 0, 0, 0, 0, 0, -5],
+          [-5, 0, 0, 0, 0, 0, 0, -5],
+          [-5, 0, 0, 0, 0, 0, 0, -5],
+          [0, 0, 0, 5, 5, 0, 0, 0],
+        ],
+        Q: [
+          [-20, -10, -10, -5, -5, -10, -10, -20],
+          [-10, 0, 0, 0, 0, 0, 0, -10],
+          [-10, 0, 5, 5, 5, 5, 0, -10],
+          [-5, 0, 5, 5, 5, 5, 0, -5],
+          [0, 0, 5, 5, 5, 5, 0, -5],
+          [-10, 5, 5, 5, 5, 5, 0, -10],
+          [-10, 0, 5, 0, 0, 0, 0, -10],
+          [-20, -10, -10, -5, -5, -10, -10, -20],
+        ],
+        K: [
+          [-30, -40, -40, -50, -50, -40, -40, -30],
+          [-30, -40, -40, -50, -50, -40, -40, -30],
+          [-30, -40, -40, -50, -50, -40, -40, -30],
+          [-30, -40, -40, -50, -50, -40, -40, -30],
+          [-20, -30, -30, -40, -40, -30, -30, -20],
+          [-10, -20, -20, -20, -20, -20, -20, -10],
+          [20, 20, 0, 0, 0, 0, 20, 20],
+          [20, 30, 10, 0, 0, 10, 30, 20],
+        ],
+      };
+      function evalBoard() {
+        let s = 0;
+        for (let r = 0; r < 8; r++)
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p) continue;
+            const col = p[0],
+              t = p[1],
+              v = VAL[t] || 0;
+            let pb = 0;
+            const tb = PT[t];
+            if (tb) pb = col === "w" ? tb[r][c] : tb[7 - r][7 - c];
+            if (col === "b") s += v + pb;
+            else s -= v + pb;
+          }
+        return s;
+      }
+
+      /* ══════════════════════════════════════════════
+   AI — DAMES INTERNATIONALES
+══════════════════════════════════════════════ */
+      function doAICheckers() {
+        if (!gameActive || currentPlayer !== "b") return;
+        const depthMap = {
+          easy: 1,
+          normal: 2,
+          expert: 3,
+          master: 4,
+          champion: 5,
+        };
+        const depth = depthMap[aiLevel] || 2;
+        const result = minimaxCheckers(depth, -Infinity, +Infinity, true);
+        if (result.move) {
+          const m = result.move;
+          makeMove(m.fr, m.fc, m.row, m.col, m);
+        }
+      }
+
+      function minimaxCheckers(depth, alpha, beta, max) {
+        if (depth === 0) return { score: evalCheckersBoard(), move: null };
+        const color = max ? "b" : "w";
+        const moves = getAllCheckersMoves(color);
+        if (!moves.length) return { score: max ? -50000 : 50000, move: null };
+        // Priorité aux captures
+        moves.sort(
+          (a, b) =>
+            (b.captured ? b.captured.length : 0) -
+            (a.captured ? a.captured.length : 0),
+        );
+        let best = null,
+          bScore = max ? -Infinity : +Infinity;
+        for (const m of moves) {
+          const sb = board.map((r) => [...r]);
+          // Appliquer le coup
+          board[m.row][m.col] = board[m.fr][m.fc];
+          board[m.fr][m.fc] = null;
+          if (m.captured)
+            m.captured.forEach((cap) => {
+              board[cap.r][cap.c] = null;
+            });
+          // Promotion temporaire
+          if (board[m.row][m.col] === "bD" && m.row === BOARD_SIZE - 1)
+            board[m.row][m.col] = "bC";
+          if (board[m.row][m.col] === "wD" && m.row === 0)
+            board[m.row][m.col] = "wC";
+          const r = minimaxCheckers(depth - 1, alpha, beta, !max);
+          board = sb;
+          if (max) {
+            if (r.score > bScore) {
+              bScore = r.score;
+              best = m;
+            }
+            alpha = Math.max(alpha, bScore);
+          } else {
+            if (r.score < bScore) {
+              bScore = r.score;
+              best = m;
+            }
+            beta = Math.min(beta, bScore);
+          }
+          if (beta <= alpha) break;
+        }
+        return { score: bScore, move: best };
+      }
+
+      function evalCheckersBoard() {
+        let s = 0;
+        const N = BOARD_SIZE;
+        const center = N / 2;
+        for (let r = 0; r < N; r++)
+          for (let c = 0; c < N; c++) {
+            const p = board[r][c];
+            if (!p) continue;
+            const col = p[0],
+              isKing = p[1] === "C";
+            const val = isKing ? 300 : 100;
+            // Bonus de position : avancement et centre
+            const rowAdv = col === "b" ? r : N - 1 - r; // avancement vers promotion
+            const centr = Math.max(
+              0,
+              3 - Math.abs(c - center) - Math.abs(r - center),
+            );
+            const pos = rowAdv * 5 + centr * 8;
+            if (col === "b") s += val + pos;
+            else s -= val + pos;
+          }
+        return s;
+      }
+
+      /* ══════════════════════════════════════════════
+   TIMER
+══════════════════════════════════════════════ */
+      function setTimer(val) {
+        timerDuration = parseInt(val);
+        stopTimer();
+        const d = document.getElementById("timer-display");
+        if (!timerDuration) {
+          d.style.display = "none";
+        } else {
+          d.style.display = "flex";
+          timerWhite = timerBlack = timerDuration;
+          updateTimerDisp();
+        }
+      }
+      function startTimer() {
+        stopTimer();
+        if (!timerDuration) return;
+        timerWhite = timerBlack = timerDuration;
+        timerInterval = setInterval(() => {
+          if (!gameActive) {
+            stopTimer();
+            return;
+          }
+          if (currentPlayer === "w") timerWhite = Math.max(0, timerWhite - 1);
+          else timerBlack = Math.max(0, timerBlack - 1);
+          updateTimerDisp();
+          if (!timerWhite || !timerBlack) {
+            stopTimer();
+            const lw = !timerWhite;
+            gameActive = false;
+            showResultDlg(
+              "⏱ Temps écoulé !",
+              `Les ${lw ? "blancs" : "noirs"} ont perdu au temps.`,
+              lw ? "b" : "w",
+            );
+          }
+        }, 1000);
+      }
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+      function updateTimerDisp() {
+        const fmt = (s) =>
+          `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        const tw = document.getElementById("t-white"),
+          tb = document.getElementById("t-black");
+        tw.textContent = fmt(timerWhite);
+        tb.textContent = fmt(timerBlack);
+        tw.className = timerWhite <= 30 && currentPlayer === "w" ? "t-red" : "";
+        tb.className = timerBlack <= 30 && currentPlayer === "b" ? "t-red" : "";
+      }
+
+      /* ══════════════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════════════ */
+      function updateUI() {
+        const el = document.getElementById("turn-indicator");
+        if (!gameActive && !gameType) {
+          el.textContent = "Choisissez un jeu pour commencer";
+          return;
+        }
+        const pn = currentPlayer === "w" ? "⬜ Blancs" : "⬛ Noirs";
+        const isAI = gameMode === "pvc" && currentPlayer === "b";
+        el.innerHTML = `${pn}${isAI ? " (IA)" : ""} jouent`;
+        el.style.borderColor =
+          currentPlayer === "w" ? "rgba(255,255,255,0.4)" : "var(--accent)";
+        if (gameType) {
+          const el2 = gameStats.startTime
+            ? Math.round((new Date() - gameStats.startTime) / 1000)
+            : 0;
+          const es =
+            el2 < 60 ? `${el2}s` : `${Math.floor(el2 / 60)}m${el2 % 60}s`;
+          document.getElementById("game-info").innerHTML =
+            `<strong style="color:var(--text)">Jeu :</strong> ${gameType === "chess" ? "Échecs ♟" : "Dames Int. 🔴 10×10"}<br><strong style="color:var(--text)">Mode :</strong> ${gameMode === "pvp" ? "2 Joueurs" : "vs IA"}<br><strong style="color:var(--text)">Niveau IA :</strong> ${aiLevel}<br><strong style="color:var(--text)">Coups :</strong> ${moveCount}<br><strong style="color:var(--text)">Captures :</strong> ${gameStats.captures}<br>${gameType === "chess" ? `<strong style="color:var(--text)">Échecs :</strong> ${gameStats.checks}<br>` : ""}<strong style="color:var(--text)">Durée :</strong> ${es}`;
+        }
+      }
+
+      function updateDrawInfo() {
+        const el = document.getElementById("draw-info");
+        if (gameType !== "checkers" || !gameActive) {
+          el.style.display = "none";
+          return;
+        }
+        if (checkersDrawCounter > 0) {
+          const rem = 25 - checkersDrawCounter;
+          el.style.display = "block";
+          el.textContent = `⏱ Nulle dans ${rem} coup${rem > 1 ? "s" : ""} sans capture`;
+        } else el.style.display = "none";
+      }
+
+      function updateCap() {
+        document.getElementById("cap-w").textContent =
+          capturedWhite.map((p) => SYM[p] || "?").join(" ") || "—";
+        document.getElementById("cap-b").textContent =
+          capturedBlack.map((p) => SYM[p] || "?").join(" ") || "—";
+        const sw = capturedBlack.reduce((s, p) => s + (VAL[p[1]] || 0), 0);
+        const sb = capturedWhite.reduce((s, p) => s + (VAL[p[1]] || 0), 0);
+        document.getElementById("sc-w").textContent = sw;
+        document.getElementById("sc-b").textContent = sb;
+      }
+      function updateMatBar() {
+        const bar = document.getElementById("mat-bar"),
+          fill = document.getElementById("mat-fill");
+        if (!gameActive) {
+          bar.style.display = "none";
+          return;
+        }
+        bar.style.display = "block";
+        const sw = capturedBlack.reduce((s, p) => s + (VAL[p[1]] || 0), 0);
+        const sb = capturedWhite.reduce((s, p) => s + (VAL[p[1]] || 0), 0);
+        const tot = sw + sb;
+        const pct =
+          tot === 0 ? 50 : Math.round(50 + ((sw - sb) / (tot + 100)) * 50);
+        fill.style.width = Math.max(5, Math.min(95, pct)) + "%";
+      }
+      function flipBoard() {
+        boardFlipped = !boardFlipped;
+        renderBoard();
+        showToast(boardFlipped ? "🔄 Vue Noirs" : "🔄 Vue Blancs");
+      }
+      function toggleCoords() {
+        showCoords = !showCoords;
+        updateCoordDisplay();
+        showToast(showCoords ? "📐 Coordonnées ON" : "📐 OFF");
+      }
+      function updateCoordDisplay() {
+        const N = BOARD_SIZE;
+        const ct = document.getElementById("ct"),
+          cl = document.getElementById("cl");
+        if (!showCoords) {
+          ct.style.display = "none";
+          cl.style.display = "none";
+          return;
+        }
+        ct.style.display = "flex";
+        cl.style.display = "flex";
+        if (gameType === "checkers") {
+          ct.innerHTML = "";
+          cl.innerHTML = "";
+          for (let i = 0; i < N; i++) {
+            const s = document.createElement("span");
+            s.textContent = String.fromCharCode(97 + i);
+            ct.appendChild(s);
+          }
+          for (let i = 0; i < N; i++) {
+            const s = document.createElement("span");
+            s.textContent = String(N - i);
+            cl.appendChild(s);
+          }
+        } else {
+          ct.innerHTML =
+            "<span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>";
+          cl.innerHTML =
+            "<span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>";
+        }
+      }
+      function undoMove() {
+        if (!moveHistory.length) {
+          showToast("Aucun coup.");
+          return;
+        }
+        const s = moveHistory.pop();
+        board = s.board;
+        currentPlayer = s.currentPlayer;
+        enPassantTarget = s.enPassantTarget;
+        castlingRights = s.castlingRights;
+        capturedWhite = s.capturedWhite;
+        capturedBlack = s.capturedBlack;
+        moveCount = s.moveCount;
+        lastMove = s.lastMove || null;
+        pgnMoveList = s.pgnMoveList || pgnMoveList;
+        postCaptureChain = s.postCaptureChain || false;
+        chainPiece = s.chainPiece || null;
+        checkersMovesSinceCapture = s.checkersMovesSinceCapture || 0;
+        checkersDrawCounter = s.checkersDrawCounter || 0;
+        boardPositionHistory = s.boardPositionHistory || [];
+        selectedCell = null;
+        validMoves = [];
+        renderBoard();
+        updateUI();
+        updateCap();
+        updateMatBar();
+        logSys("↩ Coup annulé.");
+        showToast("↩ Annulé");
+      }
+
+      function setTheme(t) {
+        document.body.className = t;
+        const names = {
+          "": "🪵 Bois",
+          "theme-marble": "🏛 Marbre",
+          "theme-neon": "⚡ Néon",
+          "theme-forest": "🌲 Forêt",
+          "theme-sand": "🏜 Sable",
+          "theme-ocean": "🌊 Océan",
+          "theme-royal": "👑 Royal",
+        };
+        showToast(`Thème : ${names[t] || t}`);
+        initBg();
+      }
+      function setStatusMsg(m) {
+        document.getElementById("status-msg").textContent = m;
+      }
+      let toastTm;
+      function showToast(m) {
+        const t = document.getElementById("toast");
+        t.textContent = m;
+        t.classList.add("show");
+        clearTimeout(toastTm);
+        toastTm = setTimeout(() => t.classList.remove("show"), 2500);
+      }
+
+      /* ══════════════════════════════════════════════
+   PROMOTION ÉCHECS
+══════════════════════════════════════════════ */
+      function showPromoDlg(r, c, color) {
+        gameActive = false;
+        const ps = [
+          { t: "Q", n: "Dame" },
+          { t: "R", n: "Tour" },
+          { t: "B", n: "Fou" },
+          { t: "N", n: "Cavalier" },
+        ];
+        let h =
+          '<p>Votre pion atteint la dernière rangée !</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">';
+        ps.forEach(({ t, n }) => {
+          h += `<div class="promo-ch" onclick="doPromo('${color}','${t}',${r},${c})">${SYM[color + t]}<small>${n}</small></div>`;
+        });
+        h += "</div>";
+        showModal("♟ Promotion !", h, []);
+      }
+      function doPromo(color, type, r, c) {
+        board[r][c] = color + type;
+        closeModal();
+        gameActive = true;
+        logSys(`⭐ Promotion : ${SYM[color + type]} !`);
+        finishChessMove();
+      }
+
+      /* ══════════════════════════════════════════════
+   RESULT / HELP
+══════════════════════════════════════════════ */
+      function showResultDlg(title, msg, winner) {
+        const el = gameStats.startTime
+          ? Math.round((new Date() - gameStats.startTime) / 1000)
+          : 0;
+        const es = el < 60 ? `${el}s` : `${Math.floor(el / 60)}m${el % 60}s`;
+        let h = `<p>${msg}</p><div class="res-stats"><div class="res-stat"><strong>Coups</strong>${moveCount}</div><div class="res-stat"><strong>Captures</strong>${gameStats.captures}</div><div class="res-stat"><strong>Durée</strong>${es}</div><div class="res-stat"><strong>Mode</strong>${gameMode === "pvp" ? "2J" : "vs IA"}</div></div>`;
+        showModal(title, h, [
+          { label: "▶️ Rejouer", fn: "restartGame();closeModal()" },
+          { label: "Nouveau jeu", fn: "closeModal()" },
+        ]);
+      }
+
+      function showHelp() {
+        const h = `<div style="text-align:left;font-size:.78rem;line-height:1.8;color:var(--text2);max-height:60vh;overflow-y:auto">
+<strong style="color:var(--accent)">♟ ÉCHECS</strong><br>
+• Cliquer une pièce → cases bleues = coups légaux<br>
+• Roque : Roi glisse 2 cases vers la tour<br>
+• Prise en passant, Promotion disponibles<br><br>
+<strong style="color:var(--accent)">🔴 DAMES INTERNATIONALES (10×10)</strong><br>
+• <strong style="color:var(--text)">Plateau 10×10</strong> — jeu sur cases foncées uniquement<br>
+• <strong style="color:var(--text)">Pion :</strong> avance en diagonale vers l'avant uniquement<br>
+• <strong style="color:var(--text)">Capture :</strong> sauter par-dessus une pièce adverse (avant ET arrière) vers une case vide<br>
+• <strong style="color:var(--text)">Capture obligatoire</strong> si possible<br>
+• <strong style="color:var(--text)">Quantité maximale :</strong> vous devez choisir le chemin qui capture le plus de pièces<br>
+• <strong style="color:var(--text)">Rafle :</strong> capture multiple — les pièces ne sont retirées QU'À LA FIN de la rafle<br>
+• <strong style="color:var(--text)">Pas de repasse :</strong> impossible de sauter deux fois la même pièce<br>
+• <strong style="color:var(--text)">Dame (🔵/🔴) :</strong> déplacement illimité en diagonale (avant et arrière)<br>
+• <strong style="color:var(--text)">Capture à distance :</strong> la Dame peut sauter une pièce distante si case vide derrière<br>
+• <strong style="color:var(--text)">Promotion :</strong> pion arrivant sur la dernière rangée → devient Dame<br><br>
+<strong style="color:var(--accent)">⚖ RÈGLES DE NULLE</strong><br>
+• Triple répétition de position<br>
+• 25 coups sans capture ni pion déplacé (uniquement Dames)<br>
+• 3 Dames vs 1 Dame : 16 coups pour conclure<br>
+• 2 Dames vs 1 Dame : nulle immédiate si sans capture<br>
+</div>`;
+        showModal("❓ Guide du Jeu", h, [
+          { label: "Compris !", fn: "closeModal()" },
+        ]);
+      }
+
+      /* ══════════════════════════════════════════════
+   LOG
+══════════════════════════════════════════════ */
+      function toFile(c) {
+        return "abcdefgh"[c];
+      }
+      function toRank(r) {
+        return String(8 - r);
+      }
+      function toFile10(c) {
+        return "abcdefghij"[c];
+      }
+      function toRank10(r, N) {
+        return String(N - r);
+      }
+      function buildNotation(piece, fr, fc, tr, tc, isCap, md) {
+        const t = piece[1],
+          s = t === "P" ? "" : t,
+          cap = isCap ? "x" : "",
+          dest = toFile(tc) + toRank(tr);
+        if (md && md.castle === "K") return "O-O";
+        if (md && md.castle === "Q") return "O-O-O";
+        if (t === "P" && isCap) return toFile(fc) + "x" + dest;
+        return s + cap + dest;
+      }
+      function logMove(piece, fr, fc, tr, tc, isCap, md, nota) {
+        const log = document.getElementById("move-log");
+        const col = piece[0],
+          num = Math.ceil(moveCount / 2);
+        const entry = document.createElement("div");
+        entry.className = `log-entry log-${col === "w" ? "w" : "b"}`;
+        entry.textContent = `${col === "w" ? num + ". " : "   "}${SYM[piece] || "?"} ${toFile(fc)}${toRank(fr)}${isCap ? "×" : "→"}${toFile(tc)}${toRank(tr)}`;
+        if (nota) entry.title = `Notation: ${nota}`;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight;
+      }
+      function logCheckersMove(piece, fr, fc, tr, tc, captured) {
+        const log = document.getElementById("move-log");
+        const col = piece[0];
+        const entry = document.createElement("div");
+        entry.className = `log-entry log-${col === "w" ? "w" : "b"}`;
+        const N = BOARD_SIZE;
+        const capStr =
+          captured && captured.length > 0 ? ` (×${captured.length})` : "";
+        entry.textContent = `${SYM[piece]} ${toFile10(fc)}${toRank10(fr, N)}→${toFile10(tc)}${toRank10(tr, N)}${capStr}`;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight;
+      }
+      function logSys(msg) {
+        const log = document.getElementById("move-log");
+        const entry = document.createElement("div");
+        entry.className = "log-entry log-sys";
+        const t = new Date().toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        entry.textContent = `[${t}] ${msg}`;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight;
+      }
+      function exportPGN() {
+        if (!moveCount) {
+          showToast("Aucun coup.");
+          return;
+        }
+        const date = new Date().toISOString().split("T")[0];
+        let pgn = `[Event "Partie locale"]\n[Site "JDP"]\n[Date "${date}"]\n[White "Joueur 1"]\n[Black "${gameMode === "pvc" ? "IA (" + aiLevel + ")" : "Joueur 2"}"]\n[Result "*"]\n\n`;
+        for (let i = 0; i < pgnMoveList.length; i += 2) {
+          pgn +=
+            `${Math.floor(i / 2) + 1}. ${pgnMoveList[i] || ""} ${pgnMoveList[i + 1] || ""} `.trim() +
+            " ";
+          if ((i / 2 + 1) % 5 === 0) pgn += "\n";
+        }
+        pgn += "*\n";
+        const blob = new Blob([pgn], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = `partie-${date}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        logSys("💾 Partie exportée.");
+        showToast("💾 Téléchargé !");
+      }
+
+      /* ══════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════ */
+      function showModal(title, bodyHTML, buttons) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = bodyHTML;
+        const bc = document.getElementById("modal-btns");
+        bc.innerHTML = "";
+        buttons.forEach(({ label, fn }) => {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.onclick = () => eval(fn);
+          bc.appendChild(b);
+        });
+        if (!buttons.length) {
+          const b = document.createElement("button");
+          b.textContent = "Fermer";
+          b.onclick = closeModal;
+          bc.appendChild(b);
+        }
+        document.getElementById("modal").classList.add("show");
+      }
+      function closeModal() {
+        document.getElementById("modal").classList.remove("show");
+      }
+      document.getElementById("modal").addEventListener("click", function (e) {
+        if (e.target === this) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      /* ══════════════════════════════════════════════
+   GOD MODE
+══════════════════════════════════════════════ */
+      function toggleGodMode() {
+        godModeActive = !godModeActive;
+        const btn = document.getElementById("god-btn");
+        const panel = document.getElementById("god-panel");
+        btn.classList.toggle("active", godModeActive);
+        panel.classList.toggle("show", godModeActive);
+        godSelectedCell = null;
+        document.getElementById("god-sel-info").textContent =
+          "Aucune pièce sélectionnée";
+        document
+          .querySelectorAll(".piece-btn")
+          .forEach((b) => b.classList.remove("active-sel"));
+        logSys(
+          godModeActive ? "⚡ God Mode activé !" : "⚡ God Mode désactivé.",
+        );
+        showToast(godModeActive ? "⚡ God Mode ON" : "⚡ God Mode OFF");
+        if (godModeActive) {
+          // Afficher/cacher les sections selon le type de jeu actuel
+          document.getElementById("god-chess-rules").style.display =
+            gameType === "chess" ? "" : "none";
+          document.getElementById("god-checkers-rules").style.display =
+            gameType === "checkers" ? "" : "none";
+        }
+        renderBoard();
+      }
+
+      // Appelé quand on clique une case en God Mode (sélection pour transformation)
+      function godSelectCell(r, c) {
+        godSelectedCell = { r, c };
+        const piece = board[r][c];
+        const info = document.getElementById("god-sel-info");
+        if (piece) {
+          info.textContent = `${SYM[piece] || "?"} ${piece} — case ${toFileN(c)}${toRankN(r)}`;
+        } else {
+          info.textContent = `Case vide — ${toFileN(c)}${toRankN(r)} (placer une pièce)`;
+        }
+        renderBoard();
+      }
+
+      function toFileN(c) {
+        return (gameType === "checkers" ? "abcdefghij" : "abcdefgh")[c] || c;
+      }
+      function toRankN(r) {
+        return String(BOARD_SIZE - r);
+      }
+
+      // Transformer la pièce sélectionnée en godMode
+      function godTransform(pieceCode) {
+        if (!godModeActive) return;
+        if (!godSelectedCell) {
+          showToast("⚡ Cliquez d'abord une case sur le plateau !");
+          return;
+        }
+        const { r, c } = godSelectedCell;
+        const old = board[r][c];
+        board[r][c] = pieceCode;
+        logSys(
+          `⚡ God: ${old ? SYM[old] : "∅"} → ${SYM[pieceCode]} en ${toFileN(c)}${toRankN(r)}`,
+        );
+        showToast(`⚡ Transformé en ${SYM[pieceCode]}`);
+        renderBoard();
+      }
+
+      function godDeletePiece() {
+        if (!godModeActive) return;
+        if (!godSelectedCell) {
+          showToast("Cliquez d'abord une case !");
+          return;
+        }
+        const { r, c } = godSelectedCell;
+        const old = board[r][c];
+        if (!old) {
+          showToast("Case déjà vide.");
+          return;
+        }
+        board[r][c] = null;
+        logSys(`⚡ God: Suppression ${SYM[old]} en ${toFileN(c)}${toRankN(r)}`);
+        showToast(`🗑 ${SYM[old]} supprimé`);
+        godSelectedCell = null;
+        document.getElementById("god-sel-info").textContent =
+          "Aucune pièce sélectionnée";
+        renderBoard();
+      }
+
+      function godChangeTurn() {
+        if (!godModeActive && !testModeActive) return;
+        currentPlayer = currentPlayer === "w" ? "b" : "w";
+        logSys(
+          `⚡ God: Tour changé → ${currentPlayer === "w" ? "Blancs" : "Noirs"}`,
+        );
+        showToast(
+          `🔄 Tour : ${currentPlayer === "w" ? "⬜ Blancs" : "⬛ Noirs"}`,
+        );
+        updateUI();
+        renderBoard();
+      }
+
+      function godClearBoard() {
+        if (!godModeActive) return;
+        if (!confirm("Vider entièrement le plateau ?")) return;
+        const N = BOARD_SIZE;
+        board = Array.from({ length: N }, () => Array(N).fill(null));
+        logSys("⚡ God: Plateau vidé.");
+        showToast("💣 Plateau vidé !");
+        godSelectedCell = null;
+        document.getElementById("god-sel-info").textContent =
+          "Aucune pièce sélectionnée";
+        renderBoard();
+        updateCap();
+        updateMatBar();
+      }
+
+      function godResetBoard() {
+        if (!godModeActive) return;
+        if (gameType === "chess") board = initChess();
+        else board = initCheckers10();
+        logSys("⚡ God: Position initiale restaurée.");
+        showToast("♟ Position initiale !");
+        godSelectedCell = null;
+        document.getElementById("god-sel-info").textContent =
+          "Aucune pièce sélectionnée";
+        renderBoard();
+        updateCap();
+        updateMatBar();
+      }
+
+      function godAddAllPieces(type) {
+        if (!godModeActive) return;
+        // Place toutes les pièces d'un jeu sur un plateau vide (pour expérimentation)
+        if (type === "chess") {
+          // Met une pièce de chaque type sur les 2 premières lignes disponibles
+          const pieces = [
+            "wK",
+            "wQ",
+            "wR",
+            "wB",
+            "wN",
+            "wP",
+            "bK",
+            "bQ",
+            "bR",
+            "bB",
+            "bN",
+            "bP",
+          ];
+          const N = BOARD_SIZE;
+          let placed = 0;
+          for (let r = 0; r < N && placed < pieces.length; r++) {
+            for (let c = 0; c < N && placed < pieces.length; c++) {
+              if (!board[r][c]) {
+                board[r][c] = pieces[placed++];
+              }
+            }
+          }
+        } else {
+          const pieces = ["wD", "wC", "bD", "bC"];
+          const N = BOARD_SIZE;
+          let placed = 0;
+          for (let r = 0; r < N && placed < pieces.length; r++) {
+            for (let c = 0; c < N && placed < pieces.length; c++) {
+              if ((r + c) % 2 === 1 && !board[r][c]) {
+                board[r][c] = pieces[placed++];
+              }
+            }
+          }
+        }
+        logSys(
+          `⚡ God: Pièces ${type === "chess" ? "échecs" : "dames"} ajoutées.`,
+        );
+        renderBoard();
+      }
+
+      /* ── Les règles God Mode sont appliquées via les variables godRules ── */
+      // wouldLeaveKingInCheck et getAllCheckersMoves lisent directement godRules
+      // Voir: getLegalGod() et getAllCheckersMoveGod() utilisés quand godModeActive
+
+      /* ══════════════════════════════════════════════
+   MODE TEST
+══════════════════════════════════════════════ */
+      function toggleTestMode() {
+        if (testModeActive) {
+          exitTestMode();
+        } else {
+          enterTestMode();
+        }
+      }
+
+      function enterTestMode() {
+        // Sauvegarder l'état actuel de la partie
+        testModeSnapshot = {
+          board: board.map((r) => [...r]),
+          currentPlayer,
+          enPassantTarget,
+          castlingRights: { ...castlingRights },
+          capturedWhite: [...capturedWhite],
+          capturedBlack: [...capturedBlack],
+          moveCount,
+          lastMove: lastMove ? { ...lastMove } : null,
+          pgnMoveList: [...pgnMoveList],
+          gameActive,
+          postCaptureChain,
+          chainPiece: chainPiece ? { ...chainPiece } : null,
+          checkersMovesSinceCapture,
+          checkersDrawCounter,
+          boardPositionHistory: [...boardPositionHistory],
+          gameStats: { ...gameStats },
+        };
+        testModeActive = true;
+        testSelectedCell = null;
+        document.getElementById("test-mode-bar").classList.add("show");
+        document.getElementById("test-btn").classList.add("active");
+        logSys("🧪 Mode Test activé — déplacements libres !");
+        showToast("🧪 Mode Test ON — mouvements libres");
+        renderBoard();
+      }
+
+      function exitTestMode() {
+        if (!testModeSnapshot) {
+          testModeActive = false;
+          document.getElementById("test-mode-bar").classList.remove("show");
+          document.getElementById("test-btn").classList.remove("active");
+          testSelectedCell = null;
+          renderBoard();
+          return;
+        }
+        // Restaurer l'état de partie sauvegardé
+        board = testModeSnapshot.board.map((r) => [...r]);
+        currentPlayer = testModeSnapshot.currentPlayer;
+        enPassantTarget = testModeSnapshot.enPassantTarget;
+        castlingRights = { ...testModeSnapshot.castlingRights };
+        capturedWhite = [...testModeSnapshot.capturedWhite];
+        capturedBlack = [...testModeSnapshot.capturedBlack];
+        moveCount = testModeSnapshot.moveCount;
+        lastMove = testModeSnapshot.lastMove
+          ? { ...testModeSnapshot.lastMove }
+          : null;
+        pgnMoveList = [...testModeSnapshot.pgnMoveList];
+        gameActive = testModeSnapshot.gameActive;
+        postCaptureChain = testModeSnapshot.postCaptureChain;
+        chainPiece = testModeSnapshot.chainPiece
+          ? { ...testModeSnapshot.chainPiece }
+          : null;
+        checkersMovesSinceCapture = testModeSnapshot.checkersMovesSinceCapture;
+        checkersDrawCounter = testModeSnapshot.checkersDrawCounter;
+        boardPositionHistory = [...testModeSnapshot.boardPositionHistory];
+        gameStats = { ...testModeSnapshot.gameStats };
+        testModeActive = false;
+        testModeSnapshot = null;
+        testSelectedCell = null;
+        document.getElementById("test-mode-bar").classList.remove("show");
+        document.getElementById("test-btn").classList.remove("active");
+        selectedCell = null;
+        validMoves = [];
+        logSys("🧪 Mode Test terminé — retour à la partie normale.");
+        showToast("🧪 Mode Test OFF — partie restaurée");
+        renderBoard();
+        updateUI();
+        updateCap();
+        updateMatBar();
+      }
+
+      // Gestion du clic en Mode Test (déplacement totalement libre)
+      function onTestClick(r, c) {
+        const piece = board[r][c];
+        if (testSelectedCell) {
+          const { r: fr, c: fc } = testSelectedCell;
+          if (fr === r && fc === c) {
+            // Désélectionner
+            testSelectedCell = null;
+            renderBoard();
+            return;
+          }
+          // Déplacer librement (sans vérification de règles)
+          const moved = board[fr][fc];
+          if (moved) {
+            board[r][c] = moved;
+            board[fr][fc] = null;
+            lastMove = { fr, fc, tr: r, tc: c };
+            logSys(
+              `🧪 Test: ${SYM[moved] || "?"} ${toFileN(fc)}${toRankN(fr)}→${toFileN(c)}${toRankN(r)}`,
+            );
+          }
+          testSelectedCell = null;
+          renderBoard();
+        } else {
+          if (piece) {
+            testSelectedCell = { r, c };
+            renderBoard();
+          }
+        }
+      }
+
+      /* ══════════════════════════════════════════════
+   BG ANIMATION
+══════════════════════════════════════════════ */
+      let bgCtx,
+        bgParticles = [],
+        bgAnim;
+      function initBg() {
+        const canvas = document.getElementById("bg-canvas");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        bgCtx = canvas.getContext("2d");
+        bgParticles = [];
+        const theme = (document.body.className || "classic").replace(
+          "theme-",
+          "",
+        );
+        const configs = {
+          classic: {
+            n: 55,
+            shapes: ["square"],
+            colors: [
+              "rgba(201,162,39,0.07)",
+              "rgba(240,217,181,0.05)",
+              "rgba(181,136,99,0.06)",
+            ],
+            speed: 0.3,
+          },
+          marble: {
+            n: 28,
+            shapes: ["circle"],
+            colors: ["rgba(139,0,0,0.05)", "rgba(200,176,144,0.07)"],
+            speed: 0.15,
+          },
+          neon: {
+            n: 75,
+            shapes: ["line"],
+            colors: [
+              "rgba(0,255,204,0.1)",
+              "rgba(255,0,255,0.08)",
+              "rgba(0,180,255,0.08)",
+            ],
+            speed: 0.8,
+          },
+          forest: {
+            n: 45,
+            shapes: ["leaf"],
+            colors: ["rgba(118,196,66,0.08)", "rgba(46,125,50,0.07)"],
+            speed: 0.4,
+          },
+          sand: {
+            n: 38,
+            shapes: ["dot"],
+            colors: ["rgba(255,170,0,0.09)", "rgba(255,102,0,0.07)"],
+            speed: 0.25,
+          },
+          ocean: {
+            n: 50,
+            shapes: ["wave"],
+            colors: ["rgba(0,180,216,0.08)", "rgba(72,202,228,0.06)"],
+            speed: 0.5,
+          },
+          royal: {
+            n: 65,
+            shapes: ["diamond"],
+            colors: ["rgba(204,68,255,0.09)", "rgba(255,136,204,0.06)"],
+            speed: 0.35,
+          },
+        };
+        const cfg = configs[theme] || configs.classic;
+        for (let i = 0; i < cfg.n; i++) {
+          bgParticles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * cfg.speed,
+            vy: (Math.random() - 0.5) * cfg.speed,
+            size: Math.random() * 8 + 4,
+            color: cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
+            shape: cfg.shapes[Math.floor(Math.random() * cfg.shapes.length)],
+            angle: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.02,
+            opacity: Math.random() * 0.6 + 0.2,
+            pulse: Math.random() * Math.PI * 2,
+          });
+        }
+        if (bgAnim) cancelAnimationFrame(bgAnim);
+        animateBg();
+      }
+      function animateBg() {
+        const canvas = document.getElementById("bg-canvas");
+        if (!bgCtx) return;
+        bgCtx.clearRect(0, 0, canvas.width, canvas.height);
+        bgParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.angle += p.rotSpeed;
+          p.pulse += 0.02;
+          if (p.x < -50) p.x = canvas.width + 50;
+          if (p.x > canvas.width + 50) p.x = -50;
+          if (p.y < -50) p.y = canvas.height + 50;
+          if (p.y > canvas.height + 50) p.y = -50;
+          const alpha = p.opacity * (0.7 + Math.sin(p.pulse) * 0.3);
+          const color = p.color.replace(/[\d.]+\)$/, alpha.toFixed(2) + ")");
+          bgCtx.save();
+          bgCtx.translate(p.x, p.y);
+          bgCtx.rotate(p.angle);
+          bgCtx.fillStyle = color;
+          bgCtx.strokeStyle = color;
+          switch (p.shape) {
+            case "square":
+              bgCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+              break;
+            case "circle":
+              bgCtx.beginPath();
+              bgCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+              bgCtx.fill();
+              break;
+            case "diamond":
+              bgCtx.beginPath();
+              bgCtx.moveTo(0, -p.size / 2);
+              bgCtx.lineTo(p.size / 2, 0);
+              bgCtx.lineTo(0, p.size / 2);
+              bgCtx.lineTo(-p.size / 2, 0);
+              bgCtx.closePath();
+              bgCtx.fill();
+              break;
+            case "line":
+              bgCtx.lineWidth = 1;
+              bgCtx.beginPath();
+              bgCtx.moveTo(-p.size, 0);
+              bgCtx.lineTo(p.size, 0);
+              bgCtx.stroke();
+              break;
+            case "leaf":
+              bgCtx.beginPath();
+              bgCtx.ellipse(0, 0, p.size / 4, p.size / 2, 0, 0, Math.PI * 2);
+              bgCtx.fill();
+              break;
+            case "dot":
+              bgCtx.beginPath();
+              bgCtx.arc(0, 0, p.size / 4, 0, Math.PI * 2);
+              bgCtx.fill();
+              break;
+            case "wave":
+              bgCtx.beginPath();
+              bgCtx.moveTo(-p.size, 0);
+              for (let x = -p.size; x <= p.size; x += 2)
+                bgCtx.lineTo(x, (Math.sin(x * 0.3) * p.size) / 3);
+              bgCtx.lineWidth = 1;
+              bgCtx.stroke();
+              break;
+          }
+          bgCtx.restore();
+        });
+        bgAnim = requestAnimationFrame(animateBg);
+      }
+      window.addEventListener("resize", () => {
+        const c = document.getElementById("bg-canvas");
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+      });
+
+      /* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+      window.addEventListener("load", () => {
+        board = initChess();
+        gameType = "chess";
+        gameActive = false;
+        BOARD_SIZE = 8;
+        document.getElementById("board").className = "chess-board";
+        renderBoard();
+        logSys("🎮 Bienvenue dans Jeu de Plateau Pro !");
+        logSys("→ Cliquez sur un bouton de jeu pour commencer.");
+        logSys("🔴 Dames = Règles Internationales 10×10");
+        setTimeout(() => showToast("🎮 Choisissez un jeu !"), 500);
+        initBg();
+      });
+    </script>
+  </body>
+</html>
